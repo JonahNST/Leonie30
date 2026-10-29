@@ -6,14 +6,17 @@ const MEM_L1 = [
   { id: 'glastuer', title: 'Die kaputte Glastür', where: 'Klassenzimmer' },
   { id: 'brief', title: 'Mein Abschiedsbuch', where: 'Klassenzimmer' },
   { id: 'meiser', title: 'Frau Meiser', where: 'Klassenzimmer' },
+  { id: 'porsche', title: 'Mehmets Porsche', where: 'Klassenzimmer' },
+  { id: 'aufsatz', title: 'Özges Mini-Aufsatz', where: 'Klassenzimmer' },
   { id: 'pinkel', title: 'Der Pinkel-Tipp', where: 'Schulhof' },
   { id: 'zaun', title: 'Das Zaun-Duell', where: 'Schulhof' },
   { id: 'stein', title: 'Der Steinkreis', where: 'Schulhof' },
   { id: 'lied', title: 'Das Radenberg-Lied', where: 'Schulhof' },
   { id: 'fussball', title: 'Fußball in der Pause', where: 'Schulhof' },
   { id: 'fangen', title: 'Mädchen fangen Jungs', where: 'Schulhof' },
+  { id: 'jonah2', title: 'Jonah im Gebüsch', where: 'Schulhof' },
 ];
-const YARD_MEM = ['pinkel', 'zaun', 'stein', 'lied', 'fussball', 'fangen'];
+const YARD_MEM = ['pinkel', 'zaun', 'stein', 'lied', 'fussball', 'fangen', 'jonah2'];
 
 function flipX(img) {
   return sprite(img.width, img.height, (p, c) => { c.translate(img.width, 0); c.scale(-1, 1); c.drawImage(img, 0, 0); });
@@ -23,11 +26,12 @@ const say = (lines, then) => Game.say(lines, then);
 const has = id => Game.has(id);
 
 // ================================================================== CLASSROOM
-const CW = 572, CH = 885, FL = 96;
-const WIN_L = [[173, 310], [405, 542], [666, 802]], WIN_R = [[161, 298], [405, 542], [660, 797]];
+const CW = 572, CH = 720, FL = 96;
+const WIN_L = [[160, 270], [340, 450], [520, 630]], WIN_R = [[150, 260], [340, 450], [520, 630]];
+// four group tables; index 1 is Leon's, 0 has Özge's essay, 2 Mehmet's drawing
 const TABLES = [
-  { x: 150, y: 316, a: 30 }, { x: 137, y: 481, a: 30 }, { x: 154, y: 668, a: 30 },
-  { x: 405, y: 347, a: -30 }, { x: 430, y: 524, a: -30 }, { x: 423, y: 705, a: -30 },
+  { x: 150, y: 316, a: 30 }, { x: 137, y: 481, a: 30 },
+  { x: 405, y: 347, a: -30 }, { x: 430, y: 524, a: -30 },
 ];
 
 function drawClassroomBg(p) {
@@ -118,9 +122,9 @@ function drawClassroomBg(p) {
   }
   p.rect(0, CH - 14, CW, 14, '#56664a').rect(0, CH - 14, CW, 2, '#748763');
   // reading corner rug (next to the book shelves)
-  p.rect(158, 778, 150, 86, '#c85a3a').rect(161, 781, 144, 80, '#e9a23b').rect(165, 785, 136, 72, '#c85a3a');
-  for (let i = 0; i < 5; i++) p.ellipse(180 + i * 26, 821, 6, 6, ['#ffd23f', '#5aa84a', '#3d8bd0'][i % 3]);
-  for (let x = 160; x < 306; x += 4) { p.rect(x, 775, 2, 3, '#f4e6c8'); p.rect(x, 864, 2, 3, '#f4e6c8'); }
+  p.rect(158, 613, 150, 86, '#c85a3a').rect(161, 616, 144, 80, '#e9a23b').rect(165, 620, 136, 72, '#c85a3a');
+  for (let i = 0; i < 5; i++) p.ellipse(180 + i * 26, 656, 6, 6, ['#ffd23f', '#5aa84a', '#3d8bd0'][i % 3]);
+  for (let x = 160; x < 306; x += 4) { p.rect(x, 610, 2, 3, '#f4e6c8'); p.rect(x, 699, 2, 3, '#f4e6c8'); }
 }
 
 function buildClassroom(res) {
@@ -158,14 +162,35 @@ function buildClassroom(res) {
   // teacher desk, cabinet, reading corner, plants, bin
   props.push(prop(teacherDeskSprite(), 300, 128, 182));
   solids.push({ x: 302, y: 152, w: 98, h: 30 });
-  props.push(prop(cabinetSprite(), 470, 818, 868));
-  solids.push({ x: 470, y: 846, w: 74, h: 24 });
-  props.push(prop(bookshelfSprite(5), 30, 802, 868), prop(bookshelfSprite(9), 90, 802, 868));
-  solids.push({ x: 30, y: 846, w: 118, h: 24 });
-  props.push(prop(beanbagSprite('#3d8bd0'), 176, 806, 828), prop(beanbagSprite('#e25a8a'), 246, 818, 840));
-  solids.push({ cx: 191, cy: 821, r: 13 }, { cx: 261, cy: 833, r: 13 });
-  props.push(prop(plantPotSprite(4), 20, 116, 150), prop(plantPotSprite(12), 528, 760, 794));
-  solids.push({ x: 22, y: 140, w: 22, h: 12 }, { x: 530, y: 784, w: 22, h: 12 });
+  props.push(prop(cabinetSprite(), 470, 651, 703));
+  solids.push({ x: 470, y: 681, w: 74, h: 24 });
+  // book shelves at the bottom wall: an Antolin sign and the game "Puschy" on top
+  const antolin = sprite(58, 78, (p, c) => {
+    c.drawImage(bookshelfSprite(5), 0, 12);
+    p.rect(4, 1, 50, 12, '#3b2416').rect(5, 2, 48, 10, '#ffd23f').text('ANTOLIN', 5 + (48 - textWidth('ANTOLIN')) / 2, 5, '#c8392f');
+  });
+  const puschy = sprite(58, 78, (p, c) => {
+    c.drawImage(bookshelfSprite(9), 0, 12);
+    p.rect(9, 3, 40, 11, '#3b2416').rect(10, 4, 38, 9, '#3d8bd0').rect(10, 4, 38, 2, '#7cc3f2').rect(10, 11, 38, 2, '#e25a4c');
+    p.text('PUSCHY', 10 + (38 - textWidth('PUSCHY')) / 2, 6, '#ffffff');
+  });
+  props.push(prop(antolin, 30, 625, 703), prop(puschy, 90, 625, 703));
+  solids.push({ x: 30, y: 681, w: 118, h: 24 });
+  props.push(prop(beanbagSprite('#3d8bd0'), 176, 641, 663), prop(beanbagSprite('#e25a8a'), 246, 653, 675));
+  solids.push({ cx: 191, cy: 656, r: 13 }, { cx: 261, cy: 668, r: 13 });
+  props.push(prop(plantPotSprite(4), 20, 116, 150), prop(plantPotSprite(12), 528, 595, 629));
+  solids.push({ x: 22, y: 140, w: 22, h: 12 }, { x: 530, y: 619, w: 22, h: 12 });
+  // papers on the desks: Mehmet's Porsche drawing and Özge's tiny essay
+  const porschePaper = outlined(16, 12, p => {
+    p.rect(0, 0, 16, 12, '#fdfbf3').rect(0, 0, 16, 3, '#9fd0f0').rect(0, 9, 16, 3, '#7cc35a');
+    p.rect(3, 5, 10, 3, '#e0302a').rect(5, 4, 5, 1, '#e0302a').dot(6, 4, '#a8ddf5').dot(4, 8, '#2b2b2b').dot(11, 8, '#2b2b2b');
+  }, '#9a8a6a');
+  const essayPaper = outlined(14, 16, p => {
+    p.rect(0, 0, 14, 16, '#fdfbf3');
+    for (let y = 2; y < 15; y += 2) p.rect(1, y, 12, 1, '#b8c4dc');
+  }, '#9a8a6a');
+  const tE = TABLES[0], tP = TABLES[2];
+  props.push(prop(essayPaper, tE.x - 14, tE.y - 32, tE.y + 7), prop(porschePaper, tP.x - 2, tP.y - 30, tP.y + 7));
   props.push(prop(binSprite(), 184, 104, 122));
   solids.push({ x: 184, y: 112, w: 18, h: 10 });
 
@@ -187,12 +212,20 @@ function buildClassroom(res) {
     if (has('brief')) return Game.openLetter(() => say(TEXT.deskAfter));
     say(TEXT.desk, () => Game.openLetter(() => say(TEXT.deskAfter, () => Game.found('brief'))));
   }, { marker: () => !has('brief') });
-  Z('cabinet', 468, 820, 78, 30, 506, 806, () => say(TEXT.cabinet));
-  Z('books', 28, 820, 122, 30, 88, 794, () => say(TEXT.books));
-  Z('beanbag', 170, 806, 116, 36, 226, 790, () => say(TEXT.beanbag));
+  Z('porsche', tP.x - 66, tP.y - 62, 132, 124, tP.x + 6, tP.y - 36, () => {
+    if (has('porsche')) return Game.openPaper('porsche', () => say(TEXT.porscheAfter));
+    say(TEXT.porsche, () => Game.openPaper('porsche', () => say(TEXT.porscheAfter, () => Game.found('porsche'))));
+  }, { marker: () => !has('porsche') });
+  Z('aufsatz', tE.x - 66, tE.y - 62, 132, 124, tE.x - 7, tE.y - 36, () => {
+    if (has('aufsatz')) return Game.openPaper('aufsatz', () => say(TEXT.aufsatzAfter));
+    say(TEXT.aufsatz, () => Game.openPaper('aufsatz', () => say(TEXT.aufsatzAfter, () => Game.found('aufsatz'))));
+  }, { marker: () => !has('aufsatz') });
+  Z('cabinet', 468, 655, 78, 30, 506, 641, () => say(TEXT.cabinet));
+  Z('books', 28, 655, 122, 30, 88, 615, () => say(TEXT.books));
+  Z('beanbag', 170, 641, 116, 36, 226, 625, () => say(TEXT.beanbag));
   Z('bin', 180, 106, 26, 20, 193, 92, () => say(TEXT.bin));
   Z('plant', 18, 128, 30, 26, 31, 104, () => say(TEXT.plant));
-  Z('plant', 526, 772, 30, 26, 539, 748, () => say(TEXT.plant));
+  Z('plant', 526, 607, 30, 26, 539, 583, () => say(TEXT.plant));
 
   // ---- people
   const meiserSpr = [teacherSprite(false, false), teacherSprite(true, false), teacherSprite(false, true), teacherSprite(true, true)];
@@ -234,9 +267,9 @@ function buildClassroom(res) {
   };
   const tafel = {
     id: 'tafel', x: 302, y: 108, face: 'up', pose: 'wipe', solid: 9, frame: 0,
-    look: { skin: '#f6c9a0', hair: '#4a2c1d', style: 'ponytail', shirt: '#e9a23b', pants: '#3a5a9a', accent: '#e25a8a' },
-    behave(n, dt) { n.wt = (n.wt || 0) + dt; n.frame = Math.floor(n.wt * 3) % 2; if (Math.random() < dt * 2) Game.dust(n.x + 14 + (n.frame ? 2 : 0), n.y - 74); },
-    talk() { this.face = 'down'; this.pose = 'stand'; say(TEXT.tafeldienst, () => { this.face = 'up'; this.pose = 'wipe'; }); },
+    look: { skin: '#f8d4b4', hair: '#f0d070', style: 'long', shirt: '#e25a8a', pants: '#3a5a9a', tool: 'chalk' },
+    behave(n, dt) { n.wt = (n.wt || 0) + dt; n.frame = Math.floor(n.wt * 3) % 2; if (Math.random() < dt * 2) Game.dust(n.x + 14 + (n.frame ? 2 : 0), n.y - 76); },
+    talk() { this.face = 'down'; this.pose = 'stand'; say(TEXT.jenny, () => { this.face = 'up'; this.pose = 'wipe'; }); },
   };
   const scene = {
     id: 'classroom', title: 'Klassenzimmer', w: CW, h: CH, bg, props, solids, zones, npcs: [meiser, jonah, tafel],
@@ -317,6 +350,7 @@ const FOREST = { x0: 990, x1: 1262, y0: 106, y1: 372 };
 const FOREST_TREES = [[1037, 152], [1130, 190], [1211, 307], [1039, 325], [1115, 262], [1216, 150]];
 const STONE = { x: 765, y: 500 };
 const STAIRS = { x0: 1092, x1: 1262, y0: 400, y1: 700 };
+const SLIDE_Y = 690;   // the slide runs along the front edge of the big stairs
 
 // Grey interlocking pavers: subtle joints and a little colour variation, like the real yard.
 function drawPavers(p, x0, y0, x1, y1, seed, dark = 0) {
@@ -521,10 +555,10 @@ function buildYard(res) {
   props.push(prop(pingPongSprite(), 1094, 790, 846));
   solids.push({ x: 1096, y: 812, w: 96, h: 36 });
   const slideLen = 222, slide = slideSprite(slideLen);
-  props.push(prop(slide, 1040, 452 - slide.height + 2, 452));
-  solids.push({ x: 1040, y: 440, w: slideLen, h: 12 });
-  Z('slideTop', 1226, 452, 36, 28, 1244, 400, () => Game.runScript(slideDown(slideLen)));
-  Z('slideBottom', 1024, 440, 26, 28, 1040, 404, () => say(TEXT.slideBottom));
+  props.push(prop(slide, 1040, SLIDE_Y - slide.height + 2, SLIDE_Y));
+  solids.push({ x: 1040, y: SLIDE_Y - 12, w: slideLen, h: 12 });
+  Z('slideTop', 1226, SLIDE_Y - 40, 36, 30, 1244, SLIDE_Y - 92, () => Game.runScript(slideDown(slideLen)));
+  Z('slideBottom', 1024, SLIDE_Y - 12, 26, 30, 1040, SLIDE_Y - 48, () => say(TEXT.slideBottom));
   // ---- wall (Mauer) and railing (Zaun)
   for (let a = 757, k = 0; a < 1177; a += 40, k++) {
     const len = Math.min(40, 1177 - a), last = a + len >= 1177;
@@ -578,6 +612,14 @@ function buildYard(res) {
 
   // ---- people
   const npcs = buildYardKids();
+  npcs.push({
+    id: 'jonah', x: 202, y: 100, face: 'down', noLabel: true, zw: 44, zh: 40, tall: -6,
+    draw(ctx, n, w) {
+      const peek = Math.sin(w.t * 1.4) > 0.2 ? 0 : 3;
+      res.jonah.drawPeek(ctx, n.x, n.y - 14 + peek, 30);
+    },
+    talk() { say(has('jonah2') ? TEXT.jonahYardAgain : TEXT.jonahYard, () => Game.found('jonah2')); },
+  });
   const ball = { x: 660, y: 245, vx: 0, vy: 0, z: 0, vz: 0, frames: ballFrames(), roll: 0, last: null, cool: 0, resetT: 0 };
   const scene = {
     id: 'yard', title: 'Schulhof', w: YW, h: YH, bg, props, solids, zones, npcs, ball,
@@ -592,7 +634,10 @@ function buildYard(res) {
     },
     update(dt, w) { updateYard(this, dt, w); },
     extraObjs(objs) {
-      objs.push({ sort: ball.y, draw: ctx => drawBall(ctx, ball) });
+      objs.push({ sort: ball.y, draw: ctx => {
+        drawBall(ctx, ball);
+        if (!has('fussball')) ctx.drawImage(World.spr.marker, Math.round(ball.x - 5), Math.round(ball.y - 30 - ball.z + Math.sin(World.t * 4) * 2));
+      } });
       if (Game.state.ttBall) objs.push({ sort: 834, draw: ctx => drawPingBall(ctx) });
     },
     drawOver(ctx, w) {
@@ -636,52 +681,46 @@ function buildYardKids() {
   kids.push(fence('zaun2', 1178, 'left', { skin: S[0], hair: '#e8c070', style: 'bowl', shirt: '#5aa84a', pants: '#5d4a3a', glasses: true }));
   // the choir on the big stairs
   const choir = [
-    ['chor', 1152, 528, { skin: S[0], hair: '#b5652a', style: 'pigtails', shirt: '#e25a8a', pants: '#3a5a9a', skirt: '#3a5a9a', socks: '#ffffff', accent: '#ffd23f' }],
-    ['chor2', 1162, 612, { skin: S[3], hair: '#2b1b16', style: 'curly', shirt: '#f2c230', pants: '#3a5a9a' }],
-    ['chor3', 1222, 496, { skin: S[1], hair: '#6b3e1f', style: 'long', shirt: '#9b59b6', pants: '#2e3a5a', skirt: '#2e3a5a', socks: '#ffffff' }],
-    ['chor4', 1232, 578, { skin: S[5], hair: '#e8c070', style: 'short', shirt: '#3d8bd0', pants: '#5d4a3a', print: 'dino' }],
-    ['chor5', 1218, 660, { skin: S[2], hair: '#4a2c1d', style: 'ponytail', shirt: '#5aa84a', pants: '#3a5a9a', accent: '#e25a4c' }],
+    ['chor', 1152, 470, { skin: S[0], hair: '#b5652a', style: 'pigtails', shirt: '#e25a8a', pants: '#3a5a9a', skirt: '#3a5a9a', socks: '#ffffff', accent: '#ffd23f' }],
+    ['chor2', 1162, 572, { skin: S[3], hair: '#2b1b16', style: 'curly', shirt: '#f2c230', pants: '#3a5a9a' }],
+    ['chor3', 1222, 432, { skin: S[1], hair: '#6b3e1f', style: 'long', shirt: '#9b59b6', pants: '#2e3a5a', skirt: '#2e3a5a', socks: '#ffffff' }],
+    ['chor4', 1232, 520, { skin: S[5], hair: '#e8c070', style: 'short', shirt: '#3d8bd0', pants: '#5d4a3a', print: 'dino' }],
+    ['chor5', 1218, 616, { skin: S[2], hair: '#4a2c1d', style: 'ponytail', shirt: '#5aa84a', pants: '#3a5a9a', accent: '#e25a4c' }],
   ];
   choir.forEach(([id, x, y, look], i) => kids.push(K({
-    id, speaker: 'chor', x, y, pose: 'sit', look, choir: true, seed: i * 1.7,
+    id, speaker: 'chor', x, y, pose: 'sit', look, choir: true, seed: i * 1.7, noLabel: true,
     behave(n, dt) { choirBehave(n, dt); },
     talk() { choirTalk(); },
     marker: id === 'chor' ? () => !has('lied') : null,
   })));
-  // football: team A in shirts, team B with yellow bibs
+  // football: Leon plays with Christian (keeper Sebastian) against Kevin (keeper Robin, yellow bibs).
+  // Nobody on the pitch can be talked to, so ENTER always shoots.
   const foot = [
-    ['fA1', 'A', 'keeper', 428, 245, { skin: S[1], hair: '#2b1b16', style: 'short', shirt: '#2a2a32', pants: '#2a2a32', short: true }],
-    ['fA2', 'A', 'field', 580, 200, { skin: S[4], hair: '#1b1210', style: 'buzz', shirt: '#d8332a', pants: '#f4f4f0', shorts: true, short: true, print: 'num' }],
-    ['fA3', 'A', 'field', 600, 300, { skin: S[0], hair: '#c88a3a', style: 'spiky', shirt: '#3d8bd0', pants: '#3a5a9a', short: true }],
-    ['fB1', 'B', 'keeper', 892, 245, { skin: S[2], hair: '#6b3e1f', style: 'cap', cap: '#3d8bd0', shirt: '#5aa84a', pants: '#3a5a9a', bib: '#f2d230', number: 1 }],
-    ['fB2', 'B', 'field', 740, 205, { skin: S[6], hair: '#4a2c1d', style: 'short', shirt: '#e9a23b', pants: '#2e3a5a', bib: '#f2d230', number: 9 }],
-    ['fB3', 'B', 'field', 720, 290, { skin: S[5], hair: '#e8c070', style: 'ponytail', shirt: '#9b59b6', pants: '#3a5a9a', bib: '#f2d230', number: 5, accent: '#e25a8a' }],
+    ['sebastian', 'A', 'keeper', 428, 245, { skin: S[1], hair: '#2b1b16', style: 'short', shirt: '#2a2a32', pants: '#2a2a32', short: true }],
+    ['christian', 'A', 'field', 590, 250, { skin: S[0], hair: '#c88a3a', style: 'spiky', shirt: '#d8332a', pants: '#f4f4f0', shorts: true, short: true, print: 'num' }],
+    ['robin', 'B', 'keeper', 892, 245, { skin: S[2], hair: '#6b3e1f', style: 'cap', cap: '#3d8bd0', shirt: '#5aa84a', pants: '#3a5a9a', bib: '#f2d230', number: 1 }],
+    ['kevin', 'B', 'field', 730, 240, { skin: S[6], hair: '#4a2c1d', style: 'short', shirt: '#e9a23b', pants: '#2e3a5a', bib: '#f2d230', number: 9 }],
   ];
-  foot.forEach(([id, team, role, x, y, look]) => kids.push(K({
-    id, speaker: 'kapitaen', team, role, x, y, hx: x, hy: y, look, solid: 0, runFactor: 1.4,
-    talk() { say(has('fussball') ? TEXT.fussballAgain : TEXT.fussball); },
-  })));
-  kids.push(K({
-    id: 'kapitaen', x: 650, y: 394, face: 'up', look: { skin: S[3], hair: '#2b1b16', style: 'short', shirt: '#f4f4f0', pants: '#2a2a32', shorts: true, short: true, print: 'ball' },
-    behave(n) { const b = World.scene.ball; n.face = Math.abs(b.x - n.x) > 60 ? (b.x < n.x ? 'left' : 'right') : 'up'; },
-    talk() { say(has('fussball') ? TEXT.fussballAgain : TEXT.fussball, () => { Game.state.footballInvited = true; }); },
-    marker: () => !has('fussball'),
-  }));
+  foot.forEach(([id, team, role, x, y, look]) => kids.push(K({ id, team, role, x, y, hx: x, hy: y, look, solid: 0, runFactor: 1.4 })));
   // forest: girls catch boys
   kids.push(K({
     id: 'faengerin', x: 996, y: 396, face: 'right', look: { skin: S[0], hair: '#c88a3a', style: 'braid', shirt: '#e25a4c', pants: '#3a5a9a', skirt: '#3a5a9a', socks: '#ffffff' },
     talk() { catchTalk(this); }, marker: () => !has('fangen'), chaser: false,
   }));
   const forest = [
-    ['g1', 'girl', 1080, 220, { skin: S[2], hair: '#2b1b16', style: 'pigtails', shirt: '#f2c230', pants: '#3a5a9a', skirt: '#d8332a', socks: '#ffffff', accent: '#3d8bd0' }],
-    ['g2', 'girl', 1180, 300, { skin: S[5], hair: '#e8c070', style: 'long', shirt: '#5aa84a', pants: '#3a5a9a', accent: '#e25a8a' }],
+    ['vanessa', 'girl', 1080, 220, { skin: S[2], hair: '#2b1b16', style: 'pigtails', shirt: '#f2c230', pants: '#3a5a9a', skirt: '#d8332a', socks: '#ffffff', accent: '#3d8bd0' }],
+    ['kim', 'girl', 1180, 300, { skin: S[5], hair: '#e8c070', style: 'long', shirt: '#5aa84a', pants: '#3a5a9a', accent: '#e25a8a' }],
+    ['annkathrin', 'girl', 1020, 140, { skin: S[0], hair: '#b5652a', style: 'ponytail', shirt: '#9b59b6', pants: '#3a5a9a', accent: '#ffd23f' }],
+    ['maxine', 'girl', 1240, 120, { skin: S[1], hair: '#6b3e1f', style: 'braid', shirt: '#3d8bd0', pants: '#2e3a5a', skirt: '#f2c230', socks: '#ffffff' }],
+    ['renee', 'girl', 1150, 350, { skin: S[3], hair: '#2b1b16', style: 'curly', shirt: '#e25a8a', pants: '#3a5a9a' }],
     ['b1', 'boy', 1150, 140, { skin: S[1], hair: '#6b3e1f', style: 'short', shirt: '#3d8bd0', pants: '#5d4a3a' }],
     ['b2', 'boy', 1060, 290, { skin: S[4], hair: '#1b1210', style: 'curly', shirt: '#e9a23b', pants: '#2e3a5a' }],
     ['b3', 'boy', 1230, 230, { skin: S[0], hair: '#b5652a', style: 'spiky', shirt: '#9b59b6', pants: '#3a5a9a', freckles: true }],
+    ['b4', 'boy', 1110, 330, { skin: S[6], hair: '#e8c070', style: 'bowl', shirt: '#5aa84a', pants: '#2e3a5a' }],
   ];
-  forest.forEach(([id, kind, x, y, look]) => kids.push(K({
-    id, speaker: kind === 'boy' ? 'fluechtling' : 'faengerin', kind, x, y, look, solid: 0, runFactor: 1.5, tx: x, ty: y,
-    talk() { say(kind === 'boy' ? TEXT.fliehen : [['faengerin', 'Ich krieg dich auch noch, Leon!']]); },
+  forest.forEach(([id, kind, x, y, look], i) => kids.push(K({
+    id, speaker: kind === 'boy' ? 'fluechtling' : id, kind, x, y, look, solid: 0, runFactor: 1.5, tx: x, ty: y,
+    talk() { say(kind === 'boy' ? TEXT.fliehen : [[id, TEXT.maedchen[i % TEXT.maedchen.length]]]); },
   })));
   // ping pong and the king of the climbing frame
   kids.push(K({ id: 'pingpong', x: 1076, y: 834, face: 'right', pose: 'paddle', look: { skin: S[1], hair: '#4a2c1d', style: 'short', shirt: '#d8332a', pants: '#2e3a5a', short: true }, talk() { say(TEXT.tischtennis); } }));
@@ -700,6 +739,16 @@ function updateYard(sc, dt, w) {
   const st = Game.state, pl = w.player;
   // classroom door: walk into it
   if (Game.mode === 'play' && pl.x > 1018 && pl.x < 1062 && pl.y > 1180 && Input.down.down) goClassroom();
+  if (Game.mode === 'play' && !st.footballIntro && pl.x > PITCH.x0 && pl.x < PITCH.x1 && pl.y > PITCH.y0 && pl.y < PITCH.y1) {
+    st.footballIntro = true;
+    say(TEXT.fussball);
+  }
+  // the hedge where Jonah hides rustles now and then
+  if (!has('jonah2') && Math.random() < dt * 1.2) w.puff(186 + Math.random() * 32, 86 + Math.random() * 10, 'leaf', { vy: 8, vx: (Math.random() - 0.5) * 10, life: 1.2, seed: Math.random() * 9, col: '#4f8a35' });
+  if (!st.jonahHint && !has('jonah2') && YARD_MEM.every(id => id === 'jonah2' || has(id)) && Game.mode === 'play') {
+    st.jonahHint = true;
+    Game.queue(TEXT.whereJonah);
+  }
   updateFootball(sc, dt, w);
   updateForest(sc, dt, w);
   updatePingPong(sc, dt, w);
@@ -845,7 +894,7 @@ function updateForest(sc, dt, w) {
     if (st.chase && g === st.chase.girl) continue;
     const prey = boys.filter(b => !b.caughtT).sort((a, b) => Math.hypot(a.x - g.x, a.y - g.y) - Math.hypot(b.x - g.x, b.y - g.y))[0];
     if (!prey) { g.moving = false; continue; }
-    move(g, prey.x - g.x + Math.sin(w.t * 3 + g.x) * 8, prey.y - g.y, 72);
+    move(g, prey.x - g.x + Math.sin(w.t * 3 + g.x) * 8, prey.y - g.y, 60);
     if (Math.hypot(prey.x - g.x, prey.y - g.y) < 9) {
       prey.caughtT = 3; prey.mood = { mouth: 'open', eyes: 'wince' };
       w.puff(prey.x, prey.y - 70, 'text', { text: 'GEFANGEN!', vy: -12, life: 1.2, col: '#ffd77a' });
@@ -983,7 +1032,7 @@ function* fenceRide() {
 // ---- slide
 function* slideDown(len) {
   const pl = World.player;
-  const x1 = 1040 + len - 18, x0 = 1046, y = 452;
+  const x1 = 1040 + len - 18, x0 = 1046, y = SLIDE_Y;
   pl.x = x1; pl.y = y; pl.face = 'left'; pl.sortBias = 1;
   Sound.whee();
   let t = 0;
@@ -994,7 +1043,7 @@ function* slideDown(len) {
     pl.lift = slideHeight(len, pl.x - 1040) + 4;
     yield { wait: 0 };
   }
-  pl.lift = 0; pl.x = 1030; pl.y = 470; pl.sortBias = 0;
+  pl.lift = 0; pl.x = 1030; pl.y = SLIDE_Y + 18; pl.sortBias = 0;
   World.puff(pl.x, pl.y - 74, 'text', { text: 'WIIIEE!', vy: -12, life: 1.2, col: '#ffffff' });
   for (let i = 0; i < 6; i++) World.puff(pl.x + (Math.random() - 0.5) * 16, pl.y - 2, 'dust', { vx: (Math.random() - 0.5) * 30, vy: -8, life: 0.5 });
 }

@@ -22,13 +22,18 @@ class SheetChar {
     ctx.drawImage(img, sx0, 0, fw, S, dx, dy + bob, fw, S);
     ctx.restore();
   }
-  // Lying on the back, head to the left; (x, y) is the middle of the body on the floor.
+  // Lying flat on the belly (seen from above: back of the head and back), head to the left;
+  // (x, y) is the middle of the body on the floor.
   drawLying(ctx, x, y) {
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.rotate(-Math.PI / 2);
-    ctx.drawImage(this.img, 0, 0, this.fw, this.fh, -this.fw / 2, -this.fh / 2, this.fw, this.fh);
+    ctx.drawImage(this.img, this.fw, 0, this.fw, this.fh, -this.fw / 2, -this.fh / 2, this.fw, this.fh);
     ctx.restore();
+  }
+  // Only the top `rows` of the front view, e.g. a head peeking out of a bush.
+  drawPeek(ctx, x, y, rows) {
+    ctx.drawImage(this.img, 0, 0, this.fw, rows, Math.round(x - this.fw / 2), Math.round(y - rows), this.fw, rows);
   }
 }
 
@@ -127,7 +132,8 @@ function drawKid(p, L, c, dir, f, pose, mood) {
   if (pose === 'wipe') {
     const wx = cx + 9 + (f ? 2 : 0);
     p.rect(wx, ty - 14, 3, 15, c.shirt).rect(wx + 2, ty - 14, 1, 15, c.shirtD);
-    p.rect(wx - 1, ty - 19, 5, 5, '#f2c94c').rect(wx - 1, ty - 19, 5, 1, '#f8e08a').rect(wx, ty - 15, 3, 1, c.skin);
+    if (L.tool === 'chalk') p.rect(wx, ty - 17, 3, 3, c.skin).rect(wx + 1, ty - 20, 1, 3, '#f4f4f0');
+    else p.rect(wx - 1, ty - 19, 5, 5, '#f2c94c').rect(wx - 1, ty - 19, 5, 1, '#f8e08a').rect(wx, ty - 15, 3, 1, c.skin);
   } else arm(cx + 9, -swingL);
   // ---- neck and head
   p.rect(cx - 2, 25 + oy, 4, 4, c.skinD);

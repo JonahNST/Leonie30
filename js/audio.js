@@ -194,18 +194,20 @@ const Sound = {
     let t = 0;
     for (const [, m, len] of song.notes) {
       const d = t0 - this.ctx.currentTime + t * e, dur = len * e * 0.92;
-      this.tone(midi(m), dur, { type: 'square', vol: 0.06, delay: d, dest: this.song, sustain: 0.6 });
-      this.tone(midi(m), dur, { type: 'square', vol: 0.035, delay: d, dest: this.song, detune: 9, sustain: 0.6 });
-      this.tone(midi(m - 12), dur, { type: 'triangle', vol: 0.09, delay: d, dest: this.song, sustain: 0.6 });
+      if (m > 0) {
+        this.tone(midi(m), dur, { type: 'square', vol: 0.06, delay: d, dest: this.song, sustain: 0.6 });
+        this.tone(midi(m), dur, { type: 'square', vol: 0.035, delay: d, dest: this.song, detune: 9, sustain: 0.6 });
+        this.tone(midi(m - 12), dur, { type: 'triangle', vol: 0.09, delay: d, dest: this.song, sustain: 0.6 });
+      }
       t += len;
     }
-    // band: root + fifth per bar (4 eighths per bar after the pickup), hats on the offbeats
-    const roots = { C: 48, F: 41, G: 43 };
+    // band: root on the first beat, fifth on the second beat of every bar, hats in between
+    const roots = { C: 48, F: 41, G: 43 }, bl = song.barLen || 4, half = bl / 2;
     song.chords.forEach((c, i) => {
-      const bar = song.pickup + i * 4, r = roots[c];
-      this.tone(midi(r), e * 1.8, { type: 'triangle', vol: 0.2, delay: t0 - this.ctx.currentTime + bar * e, dest: this.song });
-      this.tone(midi(r + 7), e * 1.8, { type: 'triangle', vol: 0.16, delay: t0 - this.ctx.currentTime + (bar + 2) * e, dest: this.song });
-      for (const k of [1, 3]) this.noise(0.03, { vol: 0.03, freq: 7000, filter: 'highpass', delay: t0 - this.ctx.currentTime + (bar + k) * e, dest: this.song });
+      const bar = song.pickup + i * bl, r = roots[c];
+      this.tone(midi(r), e * half * 0.9, { type: 'triangle', vol: 0.2, delay: t0 - this.ctx.currentTime + bar * e, dest: this.song });
+      this.tone(midi(r + 7), e * half * 0.9, { type: 'triangle', vol: 0.16, delay: t0 - this.ctx.currentTime + (bar + half) * e, dest: this.song });
+      for (let k = 1; k < bl; k++) if (k !== half) this.noise(0.03, { vol: 0.025, freq: 7000, filter: 'highpass', delay: t0 - this.ctx.currentTime + (bar + k) * e, dest: this.song });
     });
     return t0;
   },

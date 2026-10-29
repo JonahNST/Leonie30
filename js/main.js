@@ -134,6 +134,8 @@ const Game = {
   },
 
   openLetter(then) { this.overlay = { kind: 'letter', t: 0, then }; this.mode = 'overlay'; Sound.select(); },
+  // kind: 'porsche' (Mehmet's drawing) | 'aufsatz' (Özge's tiny essay)
+  openPaper(kind, then) { this.overlay = { kind, t: 0, then }; this.mode = 'overlay'; Sound.select(); },
   openList() { this.overlay = { kind: 'list', t: 0, back: this.mode }; this.mode = 'overlay'; Sound.click(); },
   openZeugnis() {
     this.overlay = { kind: 'zeugnis', t: 0, confetti: [] };
@@ -338,7 +340,11 @@ const Game = {
       if (this.mode === 'song') this.drawSong(ctx);
       if (this.mode === 'overlay') {
         const k = this.overlay.kind;
-        if (k === 'letter') this.drawLetter(ctx); else if (k === 'zeugnis') this.drawZeugnis(ctx); else this.drawList(ctx);
+        if (k === 'letter') this.drawLetter(ctx);
+        else if (k === 'zeugnis') this.drawZeugnis(ctx);
+        else if (k === 'porsche') this.drawPorsche(ctx);
+        else if (k === 'aufsatz') this.drawAufsatz(ctx);
+        else this.drawList(ctx);
       }
       this.drawToasts(ctx);
     }
@@ -446,7 +452,7 @@ const Game = {
     ctx.globalAlpha = a;
     this.text(ctx, 'LEVEL 1', W / 2, 140, 54, '#ffd23f', 'center', 700);
     this.text(ctx, 'Grundschule Radenberg', W / 2, 184, 26, '#ffffff', 'center', 700);
-    this.text(ctx, 'Die Grundschulzeit', W / 2, 212, 15, '#e8c48a', 'center');
+    this.text(ctx, LEVELS[0].sub, W / 2, 212, 15, '#e8c48a', 'center');
     ctx.drawImage(this.res.leonP, W / 2 - 128, 236, 48, 48);
     ctx.drawImage(this.res.jonahP, W / 2 + 80, 236, 48, 48);
     ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2;
@@ -563,7 +569,7 @@ const Game = {
     if (!s) return;
     const el = this.songTime() / s.e;
     let cur = -1;
-    for (let i = 0; i < s.starts.length; i++) if (el >= s.starts[i]) cur = i;
+    for (let i = 0; i < s.starts.length; i++) if (el >= s.starts[i] && SONG.notes[i][0]) cur = i;
     const x = 34, w = W - 68, h = 150, y = World.playerScreenY() > 190 ? 8 : H - h - 10;
     this.panel(ctx, x, y, w, h, '#fff6dc');
     this.text(ctx, '♪ ' + SONG.title + ' ♪', W / 2, y + 24, 16, '#c8463a', 'center', 700);
@@ -574,11 +580,12 @@ const Game = {
         const join = syl.endsWith('-') || syl.endsWith('~');
         return { t: syl.endsWith('~') ? syl.slice(0, -1) + '-' : join ? syl.slice(0, -1) : syl, join };
       });
-      const full = parts.map(p => p.t + (p.join ? '' : ' ')).join('').trim();
+      const full = parts.filter(p => p.t).map(p => p.t + (p.join ? '' : ' ')).join('').trim();
       let px = W / 2 - ctx.measureText(full).width / 2;
       const ly = y + 50 + li * 24;
       parts.forEach(p => {
         const idx = k++, isCur = idx === cur, past = idx < cur;
+        if (!p.t) return;
         const str = p.t + (p.join ? '' : ' ');
         const col = isCur ? '#c8463a' : past ? '#3b2416' : '#b8a27a';
         this.text(ctx, p.t, px, ly - (isCur ? 2 : 0), 15, col, 'left', isCur ? 700 : 600);
@@ -587,6 +594,114 @@ const Game = {
       });
     });
     if (cur < 0) this.text(ctx, 'Gleich geht’s los ...', W / 2, y + h - 12, 11, '#9a7a4a', 'center');
+  },
+
+  // A sheet of paper popping up, slightly rotated; draws its content via fn(x, y, w, h).
+  paperSheet(ctx, rot, fn) {
+    const o = this.overlay, pop = Math.min(1, o.t * 4);
+    ctx.fillStyle = 'rgba(18,12,8,0.6)'; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(W / 2, H / 2); ctx.rotate(rot); ctx.scale(0.85 + 0.15 * pop, 0.85 + 0.15 * pop); ctx.translate(-W / 2, -H / 2);
+    ctx.globalAlpha = pop;
+    const x = 104, y = 16, w = 440, h = 328;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x + 5, y + 6, w, h);
+    ctx.fillStyle = '#fdfbf3'; ctx.fillRect(x, y, w, h);
+    fn(x, y, w, h);
+    ctx.restore();
+    if (o.t > 0.5 && Math.floor(this.t * 2) % 2 === 0) this.text(ctx, 'ENTER: weiter', W - 14, H - 8, 12, '#fff6dc', 'right', 600);
+  },
+
+  // Wax-crayon stroke: the same path drawn a few times with a little jitter.
+  crayon(ctx, r, col, width, pts, close = false) {
+    ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let k = 0; k < 3; k++) {
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      pts.forEach(([px, py], i) => { const jx = px + (r() - 0.5) * 2.2, jy = py + (r() - 0.5) * 2.2; i ? ctx.lineTo(jx, jy) : ctx.moveTo(jx, jy); });
+      if (close) ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  },
+  // Zig-zag scribble fill inside a clip path, like a child colouring in.
+  scribble(ctx, r, col, clip, x0, y0, x1, y1, step = 4, width = 3) {
+    ctx.save(); clip(); ctx.clip();
+    ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.globalAlpha = 0.75;
+    ctx.beginPath();
+    let up = true;
+    for (let x = x0; x <= x1; x += step) { ctx.lineTo(x + (r() - 0.5) * 2, up ? y0 + r() * 4 : y1 - r() * 4); up = !up; }
+    ctx.stroke();
+    ctx.restore(); ctx.globalAlpha = 1;
+  },
+
+  drawPorsche(ctx) {
+    this.paperSheet(ctx, 0.02, (x, y) => {
+      const r = rng(911), X = v => x + v, Y = v => y + v;
+      // sky, sun and grass
+      this.scribble(ctx, r, '#7cc3f2', () => { ctx.beginPath(); ctx.rect(X(10), Y(10), 420, 70); }, X(10), Y(10), X(430), Y(78), 6, 4);
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(X(60), Y(52), 24, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; this.crayon(ctx, r, '#f2a51c', 3, [[X(60 + Math.cos(a) * 30), Y(52 + Math.sin(a) * 30)], [X(60 + Math.cos(a) * 44), Y(52 + Math.sin(a) * 44)]]); }
+      ctx.fillStyle = '#7a4a1a'; ctx.fillRect(X(51), Y(44), 3, 4); ctx.fillRect(X(65), Y(44), 3, 4);
+      ctx.strokeStyle = '#c86a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(60), Y(52), 9, 0.2, Math.PI - 0.2); ctx.stroke();
+      this.scribble(ctx, r, '#5aa84a', () => { ctx.beginPath(); ctx.rect(X(10), Y(250), 420, 68); }, X(10), Y(248), X(430), Y(318), 5, 4);
+      this.crayon(ctx, r, '#8a8a8a', 6, [[X(16), Y(246)], [X(424), Y(244)]]);
+      // the car body (911 side view)
+      const body = () => {
+        ctx.beginPath();
+        ctx.moveTo(X(62), Y(222)); ctx.lineTo(X(64), Y(196));
+        ctx.quadraticCurveTo(X(110), Y(178), X(170), Y(174));
+        ctx.quadraticCurveTo(X(200), Y(132), X(250), Y(128));
+        ctx.quadraticCurveTo(X(330), Y(130), X(372), Y(186));
+        ctx.lineTo(X(382), Y(220)); ctx.closePath();
+      };
+      this.scribble(ctx, r, '#e0302a', body, X(60), Y(124), X(386), Y(224), 3, 4);
+      ctx.save(); body(); ctx.strokeStyle = '#8a1a14'; ctx.lineWidth = 3; ctx.globalAlpha = 0.85; ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1;
+      // windows
+      const win1 = () => { ctx.beginPath(); ctx.moveTo(X(182), Y(172)); ctx.quadraticCurveTo(X(208), Y(140), X(246), Y(138)); ctx.lineTo(X(246), Y(172)); ctx.closePath(); };
+      const win2 = () => { ctx.beginPath(); ctx.moveTo(X(256), Y(138)); ctx.quadraticCurveTo(X(310), Y(142), X(336), Y(172)); ctx.lineTo(X(256), Y(172)); ctx.closePath(); };
+      this.scribble(ctx, r, '#a8ddf5', win1, X(180), Y(136), X(250), Y(174), 3, 3);
+      this.scribble(ctx, r, '#a8ddf5', win2, X(254), Y(136), X(338), Y(174), 3, 3);
+      ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 2; ctx.globalAlpha = 0.8;
+      win1(); ctx.stroke(); win2(); ctx.stroke(); ctx.globalAlpha = 1;
+      // door, handle, spoiler, headlight, exhaust smoke
+      this.crayon(ctx, r, '#8a1a14', 2, [[X(250), Y(176)], [X(252), Y(214)]]);
+      this.crayon(ctx, r, '#2b2b2b', 3, [[X(232), Y(186)], [X(242), Y(186)]]);
+      this.crayon(ctx, r, '#2b2b2b', 4, [[X(346), Y(160)], [X(372), Y(152)], [X(370), Y(160)]]);
+      ctx.fillStyle = '#ffe680'; ctx.beginPath(); ctx.ellipse(X(84), Y(192), 9, 7, 0, 0, Math.PI * 2); ctx.fill();
+      this.crayon(ctx, r, '#c8a020', 2, [[X(76), Y(188)], [X(92), Y(188)], [X(92), Y(198)], [X(76), Y(198)]], true);
+      for (let i = 0; i < 3; i++) { ctx.strokeStyle = '#9a9a9a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(398 + i * 12), Y(206 - i * 6), 6 + i * 2, 0, Math.PI * 2); ctx.stroke(); }
+      for (const [lx, ly] of [[20, 170], [14, 190], [24, 210]]) this.crayon(ctx, r, '#6a6a6a', 2, [[X(lx), Y(ly)], [X(lx + 30), Y(ly)]]);
+      // wheels
+      for (const wx of [120, 318]) {
+        ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.arc(X(wx), Y(222), 25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#c9c9c9'; ctx.beginPath(); ctx.arc(X(wx), Y(222), 11, 0, Math.PI * 2); ctx.fill();
+        for (let a = 0; a < 5; a++) this.crayon(ctx, r, '#7a7a7a', 2, [[X(wx), Y(222)], [X(wx + Math.cos(a * 1.26) * 10), Y(222 + Math.sin(a * 1.26) * 10)]]);
+      }
+      this.text(ctx, 'PORSCHE 911', X(232), Y(112), 30, '#c8302a', 'center', 400, FONT_HAND);
+      this.text(ctx, 'BRUMM!', X(380), Y(108), 20, '#3d6a2a', 'center', 400, FONT_HAND);
+      this.text(ctx, 'Mehmet', X(420), Y(312), 22, '#24408e', 'right', 400, FONT_HAND);
+    });
+  },
+
+  drawAufsatz(ctx) {
+    this.paperSheet(ctx, -0.02, (x, y, w, h) => {
+      for (let ly = y + 30; ly < y + h - 6; ly += 9) { ctx.fillStyle = '#d8e4f2'; ctx.fillRect(x + 8, ly, w - 16, 1); }
+      ctx.fillStyle = '#f0a0a0'; ctx.fillRect(x + 30, y, 1, h);
+      this.text(ctx, AUFSATZ.author, x + w - 14, y + 14, 6, '#24408e', 'right', 400, FONT_HAND);
+      this.text(ctx, AUFSATZ.title, x + 36, y + 22, 6, '#24408e', 'left', 400, FONT_HAND);
+      // the essay itself: microscopic handwriting filling the whole page
+      ctx.font = `400 3px ${FONT_HAND}`;
+      const all = AUFSATZ.text.repeat(20), words = all.split(' ');
+      let line = '', ly = y + 29;
+      for (const wd of words) {
+        const test = line ? line + ' ' + wd : wd;
+        if (ctx.measureText(test).width > w - 50 && line) {
+          this.text(ctx, line, x + 36, ly, 3, '#2a4aa8', 'left', 400, FONT_HAND);
+          line = wd; ly += 4.5;
+          if (ly > y + h - 8) break;
+        } else line = test;
+      }
+    });
   },
 
   drawLetter(ctx) {
@@ -640,7 +755,7 @@ const Game = {
     ctx.strokeStyle = '#9ab0c8'; ctx.lineWidth = 1; ctx.strokeRect(x + 8, y + 8, w - 16, h - 16);
     this.text(ctx, ZEUGNIS.school, W / 2, y + 26, 11, '#6a6a7a', 'center', 600);
     this.text(ctx, 'ZEUGNIS', W / 2, y + 56, 30, '#24305e', 'center', 700);
-    this.text(ctx, 'Klasse 4 · Fach: Große Pause', W / 2, y + 72, 11, '#6a6a7a', 'center');
+    this.text(ctx, `Klasse 4 · ${ZEUGNIS.year} · Fach: Große Pause`, W / 2, y + 72, 11, '#6a6a7a', 'center');
     this.text(ctx, 'für', x + 30, y + 98, 12, '#6a6a7a', 'left');
     this.text(ctx, 'Leon', x + 56, y + 100, 24, '#2a4aa8', 'left', 400, FONT_HAND);
     ctx.drawImage(this.res.leonP, x + w - 84, y + 22, 58, 58);
@@ -672,11 +787,12 @@ const Game = {
 
   drawList(ctx) {
     ctx.fillStyle = 'rgba(18,12,8,0.55)'; ctx.fillRect(0, 0, W, H);
-    const x = 134, y = 20, w = 380, h = 320;
+    const x = 134, y = 8, w = 380, h = 344;
     this.panel(ctx, x, y, w, h);
-    this.text(ctx, 'Erinnerungen – Level 1', W / 2, y + 32, 19, '#3b2416', 'center', 700);
+    this.text(ctx, 'Erinnerungen – Level 1', W / 2, y + 30, 19, '#3b2416', 'center', 700);
+    const step = Math.min(24, 270 / this.level.memories.length);
     this.level.memories.forEach((m, i) => {
-      const ry = y + 60 + i * 24, got = this.mem.has(m.id);
+      const ry = y + 54 + i * step, got = this.mem.has(m.id);
       if (got) ctx.drawImage(World.spr.star, x + 26, ry - 11);
       else { ctx.strokeStyle = '#b8a27a'; ctx.lineWidth = 1; ctx.strokeRect(x + 27.5, ry - 9.5, 9, 9); }
       this.text(ctx, got ? m.title : '???', x + 48, ry, 14, got ? '#3b2416' : '#a89272', 'left', got ? 700 : 600);

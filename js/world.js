@@ -214,6 +214,17 @@ const World = {
     }
     this.drawParticles(ctx);
     if (sc.drawOver) sc.drawOver(ctx, this);
+    // name tags over people Leon is standing close to
+    if (Game.mode === 'play' || Game.mode === 'chase') {
+      const p = new Pix(ctx), near = this.nearest();
+      for (const n of sc.npcs) {
+        const name = NAMES[n.id];
+        if (!name || n.hidden || n.noLabel || Math.hypot(n.x - pl.x, n.y - pl.y) > 64) continue;
+        const ww = textWidth(name) + 6, hy = n.y - 66 - (n.lift || 0) - (n.tall || 0) - (near && near.npc === n ? 14 : 0) - (n.marker && n.marker() ? 26 : 0);
+        const x = Math.round(n.x - ww / 2), y = Math.round(hy);
+        p.box(x, y, ww, 9, '#3b2416').text(name, x + 3, y + 2, '#fff6dc');
+      }
+    }
     // quest markers
     const bounce = Math.round(Math.sin(this.t * 4) * 2);
     for (const z of this.zones()) {
