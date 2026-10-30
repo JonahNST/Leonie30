@@ -336,7 +336,7 @@ function* jonahLeaves(n) {
 
 function goYard() {
   Sound.door();
-  Game.goto('yard', { x: 1040, y: 1168, face: 'up' });
+  Game.goto('yard', { x: 1026, y: 1144, face: 'right' });
 }
 function goClassroom() {
   Sound.door();
@@ -350,7 +350,8 @@ const FOREST = { x0: 990, x1: 1262, y0: 106, y1: 372 };
 const FOREST_TREES = [[1037, 152], [1130, 190], [1211, 307], [1039, 325], [1115, 262], [1216, 150]];
 const STONE = { x: 765, y: 500 };
 const STAIRS = { x0: 1092, x1: 1262, y0: 400, y1: 700 };
-const SLIDE_Y = 690;   // the slide runs along the front edge of the big stairs
+const SLIDE_Y = 690;
+const DOOR = { y0: 1120, y1: 1160 };   // classroom side door in the east wall of the right building   // the slide runs along the front edge of the big stairs
 
 // Grey interlocking pavers: subtle joints and a little colour variation, like the real yard.
 function drawPavers(p, x0, y0, x1, y1, seed, dark = 0) {
@@ -433,13 +434,24 @@ function drawYardBg(p, ctx) {
   // ---- climbing frame rubber mat and stone circle ground
   p.rect(404, 452, 222, 62, '#2b2d30');
   for (let i = 0; i < 400; i++) p.dot(404 + r() * 222, 452 + r() * 62, r() < 0.5 ? '#3a3d41' : '#232528');
-  p.ellipse(STONE.x, STONE.y, 50, 40, '#9a8a6a').ellipse(STONE.x, STONE.y, 44, 35, '#b7a57e');
-  for (let i = 0; i < 160; i++) p.dot(STONE.x - 40 + r() * 80, STONE.y - 30 + r() * 60, r() < 0.5 ? '#a99770' : '#c9b78e');
-  p.ellipse(STONE.x + 4, STONE.y + 4, 16, 8, '#7d6b3a').ellipse(STONE.x + 2, STONE.y + 3, 12, 6, '#8f7d44').ellipse(STONE.x + 7, STONE.y + 5, 4, 2, '#9fd27a');
-  for (let i = 0; i < 12; i++) {
-    const a = i / 12 * Math.PI * 2, sx = STONE.x + Math.cos(a) * 40, sy = STONE.y + Math.sin(a) * 31;
-    p.ellipse(sx + 1, sy + 3, 8, 4, 'rgba(0,0,0,0.25)').ellipse(sx, sy, 8, 6, '#8d9296').ellipse(sx - 1, sy - 2, 6, 3, '#aeb3b7').dot(sx - 3, sy - 3, '#c9cdd0');
+  // the "Steinkreis": a massive concrete ring with a round recess in the middle
+  const SX = STONE.x, SY = STONE.y;
+  p.ellipse(SX + 3, SY + 9, 50, 39, 'rgba(0,0,0,0.22)');
+  p.ellipse(SX, SY + 7, 48, 38, '#83878b');                       // outer face of the ring
+  for (let a = 0.15; a < Math.PI - 0.15; a += 0.5) p.rect(SX + Math.cos(a) * 46, SY + 7 + Math.sin(a) * 36 - 5, 1, 6, '#73777b');
+  p.ellipse(SX, SY, 48, 38, '#c3c6c8');                           // top of the ring
+  for (let i = 0; i < 260; i++) {
+    const a = r() * Math.PI * 2, d = 0.6 + r() * 0.38;
+    p.dot(SX + Math.cos(a) * 48 * d, SY + Math.sin(a) * 38 * d, r() < 0.5 ? '#b3b6b8' : '#d3d6d8');
   }
+  p.ring(SX, SY, 47, 37, '#d8dbdd');
+  for (const a of [0.5, 2.1, 3.6, 5.1]) p.line(SX + Math.cos(a) * 29, SY + Math.sin(a) * 22, SX + Math.cos(a) * 47, SY + Math.sin(a) * 37, '#a3a6a9');
+  p.ellipse(SX, SY, 29, 22, '#74787c');                           // inner wall of the recess
+  p.ellipse(SX, SY + 5, 27, 17, '#6a5c40');                       // ground inside the recess
+  for (let i = 0; i < 60; i++) p.dot(SX - 22 + r() * 44, SY - 6 + r() * 24, r() < 0.5 ? '#5a4c32' : '#7c6c4a');
+  p.ellipse(SX + 4, SY + 8, 15, 7, '#7d6b3a').ellipse(SX + 2, SY + 7, 11, 5, '#8f7d44').ellipse(SX + 7, SY + 9, 4, 2, '#9fd27a');
+  p.ring(SX, SY, 29, 22, '#5f6367');
+  for (let i = 0; i < 8; i++) p.dot(SX - 44 + r() * 20, SY - 4 + r() * 16, '#7f9a5a');  // a bit of moss
   // ---- basketball court
   const B = 'rgba(250,240,120,0.75)';
   p.rect(360, 575, 352, 2, B).rect(360, 700, 352, 2, B).rect(536, 575, 2, 127, B);
@@ -504,10 +516,14 @@ function drawYardBg(p, ctx) {
   p.rect(256, 865, 509, 6, 'rgba(0,0,0,0.3)');
   // ---- classroom pavilion (white with a yellow trim, like the real one) and its door
   drawRoof(p, 1005, 1190, 267, 190, 31, { trim: '#f2c230', skylights: 2 });
-  p.rect(1018, 1188, 44, 12, '#2a2420').rect(1018, 1188, 44, 2, '#4a4038').rect(1016, 1186, 2, 14, '#9a9a9a').rect(1062, 1186, 2, 14, '#9a9a9a');
-  p.rect(1022, 1174, 36, 13, '#6b5a3a').rect(1024, 1176, 32, 9, '#8b7344');
-  for (let x = 1026; x < 1054; x += 4) p.rect(x, 1177, 2, 7, '#7a6338');
-  p.rect(1064, 1184, 30, 12, '#fbf8ef').rect(1064, 1184, 30, 3, '#3d8bd0').text('KLASSE', 1067, 1189, '#3d8bd0');
+  // side entrance to the classroom in the east wall of the building (red arrow in the plan)
+  const D0 = DOOR.y0, D1 = DOOR.y1;
+  p.rect(986, D0 - 6, 19, D1 - D0 + 12, '#f2c230').rect(986, D0 - 6, 19, 2, '#f8dc6a').rect(986, D1 + 4, 19, 2, '#b8901a');
+  p.rect(990, D0, 15, D1 - D0, '#2a2420').rect(990, D0, 15, 4, '#4a4038');
+  p.rect(991, D0 + 4, 4, D1 - D0 - 8, '#b88750').rect(994, D0 + 4, 1, D1 - D0 - 8, '#94683a');
+  p.rect(1006, D0 + 4, 13, D1 - D0 - 8, '#6b5a3a').rect(1007, D0 + 6, 11, D1 - D0 - 12, '#8b7344');
+  for (let y = D0 + 8; y < D1 - 6; y += 4) p.rect(1008, y, 9, 2, '#7a6338');
+  p.rect(950, D0 - 22, 34, 13, '#fbf8ef').rect(950, D0 - 22, 34, 3, '#3d8bd0').text('KLASSE', 954, D0 - 17, '#3d8bd0');
   // area behind the railing and east of the wall
   p.rect(1252, 757, 18, 433, '#4f7a33');
   for (let i = 0; i < 26; i++) p.ellipse(1256 + r() * 12, 760 + r() * 420, 8, 7, ['#3f6e2a', '#4f8233'][Math.floor(r() * 2)]);
@@ -525,7 +541,7 @@ function buildYard(res) {
   );
   // ---- forest
   const trees = FOREST_TREES.map(([x, y], i) => ({ x, y, img: treeSprite(100 + i, true) }));
-  trees.push({ x: 290, y: 168, img: treeSprite(7, true) }, { x: 236, y: 336, img: treeSprite(17, false) }, { x: 960, y: 718, img: treeSprite(27, false) });
+  trees.push({ x: 290, y: 168, img: treeSprite(7, true) }, { x: 236, y: 336, img: treeSprite(17, false) });
   for (const t of trees) {
     props.push(prop(t.img, t.x - t.img.width / 2, t.y - t.img.height + 4, t.y));
     solids.push({ cx: t.x, cy: t.y - 2, r: 11, sy: 1.6 });
@@ -608,7 +624,7 @@ function buildYard(res) {
   Z('hopse', 208, 700, 56, 52, 236, 676, () => Game.runScript(hopscotch()));
   Z('dots', 820, 590, 80, 80, 860, 572, () => say(TEXT.dots));
   Z('innenhof', 256, 757, 509, 14, 510, 740, () => say(TEXT.innenhof));
-  Z('classdoor', 1016, 1170, 48, 22, 1040, 1150, () => goClassroom(), { marker: () => Game.state.pauseOver });
+  Z('classdoor', 1005, DOOR.y0, 26, DOOR.y1 - DOOR.y0, 1000, DOOR.y0 - 8, () => goClassroom(), { marker: () => Game.state.pauseOver });
 
   // ---- people
   const npcs = buildYardKids();
@@ -738,7 +754,7 @@ function buildYardKids() {
 function updateYard(sc, dt, w) {
   const st = Game.state, pl = w.player;
   // classroom door: walk into it
-  if (Game.mode === 'play' && pl.x > 1018 && pl.x < 1062 && pl.y > 1180 && Input.down.down) goClassroom();
+  if (Game.mode === 'play' && pl.x < 1016 && pl.y > DOOR.y0 + 4 && pl.y < DOOR.y1 && Input.down.left) goClassroom();
   if (Game.mode === 'play' && !st.footballIntro && pl.x > PITCH.x0 && pl.x < PITCH.x1 && pl.y > PITCH.y0 && pl.y < PITCH.y1) {
     st.footballIntro = true;
     say(TEXT.fussball);

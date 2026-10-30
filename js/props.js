@@ -166,7 +166,7 @@ function treeSprite(seed, big = true) {
     p.rect(cx - 11, h - 4, 22, 4, '#5a3d26').rect(cx - 9, h - 6, 4, 3, '#5a3d26').rect(cx + 5, h - 6, 4, 3, '#5a3d26');
     const greens = ['#3f7a2e', '#4f8a35', '#5f9e3a', '#6aa84f'];
     const autumn = ['#d9a02a', '#e07a2a', '#c9b23a'];
-    const crown = big ? 48 : 32, ccy = big ? 52 : 36;
+    const crown = big ? 48 : 32, ccy = big ? 52 : 48;
     for (let i = 0; i < (big ? 22 : 14); i++) {
       const ang = r() * Math.PI * 2, d = Math.sqrt(r()) * crown * 0.75;
       const rx = (big ? 16 : 11) + r() * 8, ry = rx * 0.85;

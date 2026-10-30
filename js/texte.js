@@ -210,22 +210,24 @@ const AUFSATZ = {
   text: 'In den Sommerferien sind wir mit der ganzen Familie ans Meer gefahren. Die Fahrt hat sehr lange gedauert, aber wir haben im Auto Lieder gesungen und Kekse gegessen. Am ersten Tag sind wir sofort an den Strand gegangen und ich habe eine riesige Sandburg mit vier Türmen und einem Wassergraben gebaut. Mein Bruder wollte sie kaputt machen, aber ich habe aufgepasst. Am Abend gab es Eis mit Schokoladensoße und bunten Streuseln. Am nächsten Tag haben wir Muscheln gesammelt, ganz viele weiße und eine rosa Muschel, die habe ich jetzt in meinem Zimmer. Wir sind auch mit einem Boot gefahren und ich habe einen Delfin gesehen, glaube ich jedenfalls. Es war ein bisschen wackelig und mir war fast schlecht. Am letzten Tag hat es geregnet und wir haben Karten gespielt und ich habe dreimal gewonnen. Das waren die schönsten Ferien von allen und ich freue mich schon auf nächstes Jahr. ',
 };
 
-// Das Radenberg-Lied im 6/8-Takt: [Silbe, Ton (MIDI), Länge in Achteln]. Eine leere Silbe ist eine Pause.
+// Das Radenberg-Lied im 4/4-Takt: [Silbe, Ton (MIDI), Länge in Achteln]. Eine leere Silbe ist eine Pause.
 // Silben mit "-" am Ende werden zusammengeschrieben, Silben mit "~" bekommen einen sichtbaren Bindestrich.
+// Rhythmus nach Jonah: jede Strophenzeile "kurz, kurz, lang" (je ein betonter Schlag),
+// die "Halli, Hallo"-Rufe lang, die letzte Zeile sieben kurze Schläge. Die Tonhöhen sind ausgedacht.
 const SONG = {
   title: 'Das Radenberg-Lied',
-  bpm: 100, pickup: 1, barLen: 6,
+  bpm: 96, pickup: 1, barLen: 8,
   lines: [
-    [['Wir', 67, 1], ['Ra-', 72, 2], ['den-', 74, 1], ['ber-', 76, 2], ['ger', 77, 1], ['Kin-', 79, 2], ['der,', 76, 1], ['', 0, 2],
-     ['wir', 72, 1], ['sind', 74, 2], ['ver-', 76, 1], ['gnügt', 77, 2], ['und', 74, 1], ['froh,', 72, 3], ['', 0, 2]],
-    [['wir', 67, 1], ['wün-', 72, 2], ['schen', 74, 1], ['nur', 76, 2], ['das', 77, 1], ['ei-', 79, 2], ['ne,', 81, 1], ['', 0, 2],
-     ['es', 79, 1], ['blie-', 77, 2], ['be', 76, 1], ['im-', 74, 2], ['mer', 76, 1], ['so!', 72, 3], ['', 0, 3]],
-    [['Hal-', 79, 2], ['li,', 76, 1], ['', 0, 2], ['Hal-', 79, 1], ['lo,', 84, 3], ['', 0, 3],
-     ['Hal-', 81, 2], ['li,', 77, 1], ['', 0, 2], ['Hal-', 79, 1], ['lo,', 74, 3], ['', 0, 2]],
-    [['Wir', 67, 1], ['Ra-', 72, 2], ['den-', 74, 1], ['ber-', 76, 2], ['ger', 77, 1], ['Kin-', 79, 2], ['der', 76, 1], ['', 0, 1],
-     ['wir', 74, 1], ['sind', 76, 1], ['fro~', 77, 2], ['ho~', 74, 1], ['hoh!', 72, 9]],
+    [['Wir', 67, 1], ['Ra-', 72, 1], ['den-', 72, 1], ['ber-', 74, 1], ['ger', 76, 1], ['Kin-', 77, 2], ['der,', 76, 1],
+     ['wir', 74, 1], ['sind', 74, 1], ['ver-', 74, 1], ['gnügt', 76, 1], ['und', 74, 1], ['froh,', 71, 3]],
+    [['wir', 67, 1], ['wün-', 72, 1], ['schen', 72, 1], ['nur', 76, 1], ['das', 77, 1], ['ei-', 81, 2], ['ne,', 77, 1],
+     ['es', 76, 1], ['blie-', 76, 1], ['be', 76, 1], ['im-', 74, 1], ['mer', 74, 1], ['so!', 72, 3]],
+    [['Hal-', 67, 1], ['li,', 72, 3], ['Hal-', 72, 1], ['lo,', 76, 3],
+     ['Hal-', 74, 1], ['li,', 77, 3], ['Hal-', 76, 1], ['lo,', 74, 3]],
+    [['Wir', 67, 1], ['Ra-', 72, 1], ['den-', 72, 1], ['ber-', 74, 1], ['ger', 76, 1], ['Kin-', 77, 1], ['der', 76, 0.5],
+     ['wir', 74, 0.5], ['sind', 76, 2], ['fro~', 74, 2], ['ho~', 71, 2], ['hoh!', 72, 2], ['', 0, 2]],
   ],
-  chords: ['C', 'C', 'G', 'C', 'C', 'F', 'G', 'C', 'C', 'C', 'F', 'G', 'C', 'C', 'G', 'C'],
+  chords: ['C', 'G', 'F', 'C', 'C', 'G', 'C', 'C'],
 };
 SONG.notes = SONG.lines.flat();
 
