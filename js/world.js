@@ -114,8 +114,10 @@ const World = {
 
   updateCamera() {
     const sc = this.scene, pl = this.player;
-    this.cam.x = sc.w <= W ? Math.round((sc.w - W) / 2) : clamp(Math.round(pl.x - W / 2), 0, sc.w - W);
-    this.cam.y = sc.h <= H ? Math.round((sc.h - H) / 2) : clamp(Math.round(pl.y - 26 - H / 2), 0, sc.h - H);
+    // camFocus (e.g. a ball in flight) takes the camera away from Leon for a moment
+    const f = this.camFocus, fx = f ? f.x : pl.x, fy = f ? f.y : pl.y - (pl.lift || 0) - 26;
+    this.cam.x = sc.w <= W ? Math.round((sc.w - W) / 2) : clamp(Math.round(fx - W / 2), 0, sc.w - W);
+    this.cam.y = sc.h <= H ? Math.round((sc.h - H) / 2) : clamp(Math.round(fy - H / 2), 0, sc.h - H);
   },
 
   // Where on screen the player is (for moving dialog boxes out of the way).
@@ -162,8 +164,23 @@ const World = {
     const pl = this.player;
     if (pl.drawOverride) return pl.drawOverride(ctx, pl);
     ctx.fillStyle = 'rgba(30,25,20,0.28)';
-    ctx.beginPath(); ctx.ellipse(Math.round(pl.x), Math.round(pl.y), 12, 4, 0, 0, Math.PI * 2); ctx.fill();
-    this.leon.draw(ctx, pl.x, pl.y - pl.lift, pl.face, pl.walkT, pl.moving);
+    ctx.beginPath(); ctx.ellipse(Math.round(pl.x), Math.round(pl.y - (pl.shadowLift || 0)), 12, 4, 0, 0, Math.PI * 2); ctx.fill();
+    if (pl.alpha !== undefined) ctx.globalAlpha = pl.alpha;
+    this.leon.draw(ctx, pl.x, pl.y - pl.lift, pl.face, pl.walkT, pl.moving, pl.dip || 0);
+    ctx.globalAlpha = 1;
+  },
+
+  // A kid sprite, optionally with bent knees (dip) or longer legs (stretch).
+  drawKidImg(ctx, img, x, y, flip, dip = 0, stretch = 0) {
+    ctx.save();
+    if (flip) { ctx.translate(x * 2 + img.width, 0); ctx.scale(-1, 1); }
+    if (!dip && !stretch) ctx.drawImage(img, x, y);
+    else {
+      const LS = 44, LH = img.height - LS, d = Math.round(dip);
+      ctx.drawImage(img, 0, 0, img.width, LS, x, y + d - stretch, img.width, LS);
+      ctx.drawImage(img, 0, LS, img.width, LH, x, y + LS + d - stretch, img.width, LH - d + stretch);
+    }
+    ctx.restore();
   },
 
   drawNpc(ctx, n) {
@@ -181,9 +198,7 @@ const World = {
     if (n.talking && Math.floor(this.t * 8) % 2) mood.mouth = n.mood && n.mood.mouth === 'o' ? 'smile' : 'open';
     const img = kidFrame(n.look, dir, frame, pose, mood);
     const x = Math.round(n.x - 18), y = Math.round(n.y - 58 - lift);
-    if (n.face === 'left') {
-      ctx.save(); ctx.translate(x * 2 + img.width, 0); ctx.scale(-1, 1); ctx.drawImage(img, x, y); ctx.restore();
-    } else ctx.drawImage(img, x, y);
+    this.drawKidImg(ctx, img, x, y, n.face === 'left', n.dip || 0, n.stretch || 0);
     if (n.carry) n.carry(ctx, n, this);
   },
 
@@ -219,7 +234,7 @@ const World = {
       const p = new Pix(ctx), near = this.nearest();
       for (const n of sc.npcs) {
         const name = NAMES[n.id];
-        if (!name || n.hidden || n.noLabel || Math.hypot(n.x - pl.x, n.y - pl.y) > 64) continue;
+        if (!name || n.hidden || n.noLabel || Math.hypot(n.x - pl.x, n.y - pl.y) > (n.tagRange || 64)) continue;
         const ww = textWidth(name) + 6, hy = n.y - 66 - (n.lift || 0) - (n.tall || 0) - (near && near.npc === n ? 14 : 0) - (n.marker && n.marker() ? 26 : 0);
         const x = Math.round(n.x - ww / 2), y = Math.round(hy);
         p.box(x, y, ww, 9, '#3b2416').text(name, x + 3, y + 2, '#fff6dc');

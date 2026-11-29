@@ -16,7 +16,7 @@ const GIFT = {
 // Level-Übersicht. Neue Level einfach hier ergänzen.
 const LEVELS = [
   { n: 1, name: 'Grundschule Radenberg', sub: 'Die Grundschulzeit · 2007', ready: true },
-  { n: 2, name: '???', sub: 'Bald verfügbar', ready: false },
+  { n: 2, name: 'Gymnasium Wülfrath', sub: 'Die große Pause · 2011', ready: true },
   { n: 3, name: '???', sub: 'Bald verfügbar', ready: false },
   { n: 4, name: '???', sub: 'Bald verfügbar', ready: false },
   { n: 5, name: '???', sub: 'Bald verfügbar', ready: false },
@@ -29,6 +29,13 @@ const NAMES = {
   christian: 'Christian', sebastian: 'Sebastian', kevin: 'Kevin', robin: 'Robin',
   faengerin: 'Elisa', vanessa: 'Vanessa', kim: 'Kim', annkathrin: 'Ann-Kathrin', maxine: 'Maxine', renee: 'Renee',
   fluechtling: 'Junge auf der Flucht', chor: 'Treppen-Chor', pingpong: 'Tischtennis-Ass', kletter: 'Kletter-König',
+  // Level 2
+  matthias: 'Matthias',
+  rosenbleck: 'Herr Rosenbleck', commandeur: 'Frau Commandeur', sonnenschein: 'Herr Sonnenschein',
+  dierrich: 'Frau Dierrich', lieberrich: 'Frau Lieberrich',
+  lisa: 'Lisa', luisa: 'Luisa', wowo: 'Wowo', alina: 'Alina',
+  lukas: 'Lukas', nico: 'Nico', tufan: 'Tufan', philipp: 'Philipp',
+  kavita: 'Kavita', kavita1: 'Kavitas Freundin', kavita2: 'Kavitas Freundin', lara: 'Lara', schueler: 'Schüler',
 };
 
 const TEXT = {
@@ -238,4 +245,207 @@ const ZEUGNIS = {
   remark: 'Leon ist ein fröhlicher, sportlicher und hilfsbereiter Schüler, der in jeder Pause vollen Einsatz zeigt. Seine Lieblingsfächer: Sport und Pause.',
   next: 'Versetzt in: Level 2',
   sign: 'Meiser',
+};
+
+// ====================================================================================
+//  LEVEL 2 – GYMNASIUM WÜLFRATH, 2011
+//  Wie oben: [Sprecher, Text]. In Texten mit {…} setzt das Spiel Namen oder Zeiten ein.
+// ====================================================================================
+const TEXT2 = {
+  // ---------------------------------------------------------------- Klassenzimmer
+  intro: [
+    ['info', 'Gymnasium Wülfrath, 2011. Große Pause.'],
+    ['matthias', 'So, Leon. Große Pause. Und wir zwei sind heute als Streitschlichter eingeteilt.'],
+    ['leon', 'Und was macht ein Streitschlichter, wenn sich keiner streitet?'],
+    ['matthias', 'Hier drin sitzen und warten, bis einer kommt. Kommt aber nie einer.'],
+    ['jonah', 'Doch! Ich!'],
+    ['matthias', 'Jonah?! In der großen Pause darf doch kein Schüler im Gebäude sein!'],
+    ['jonah', 'Pssst. Ich bin gar nicht hier.'],
+    ['leon', 'Und jetzt? Was machen wir?'],
+    ['matthias', 'Ich hab ’ne Münze dabei. Eine Runde Münz Münz?'],
+    ['info', 'Pfeiltasten: laufen · SHIFT: rennen · ENTER: sprechen & benutzen · TAB: Erinnerungen.'],
+    ['info', 'Setz dich zu Matthias und Jonah an den Tisch und sprich sie an.'],
+  ],
+  waitMuenz: [['matthias', 'Komm, setz dich! Die Münze liegt schon bereit.']],
+  muenzStart: [
+    ['matthias', 'Also: Einer dreht die Münze an. Der Nächste muss sie weiterdrehen, bevor sie umkippt.'],
+    ['jonah', 'Und bei wem sie liegen bleibt, dem schnippen die anderen beiden die Münze gegen die Knöchel!'],
+    ['info', 'Bist du dran, drück ENTER, solange die Münze im grünen Bereich trudelt. Zu früh bremst du sie, zu spät kippt sie um.'],
+  ],
+  // wer verliert (Leon, Matthias oder Jonah) und was er dazu sagt
+  muenzLost: {
+    leon: [['leon', 'Neeein! Meine Knöchel!']],
+    matthias: [['matthias', 'Autsch! Nicht so fest!']],
+    jonah: [['jonah', 'Aua! Das gibt Rache!']],
+  },
+  muenzEnd: [
+    ['jonah', 'Aua. Ich spür meine Knöchel nicht mehr.'],
+    ['matthias', 'Ich hab irgendwie keine Lust mehr.'],
+    ['leon', 'Äh ... wieso ist der Tisch eigentlich so komisch rot?'],
+    ['jonah', 'Das ist ... Farbe. Ganz bestimmt.'],
+    ['matthias', 'Ich hab ’ne bessere Idee: Tischrennen!'],
+    ['leon', 'Tischrennen?'],
+    ['matthias', 'Jeder stellt sich auf einen eigenen Tisch und ruckelt ihn bis zur anderen Seite. Wer zuerst drüben ist, gewinnt!'],
+    ['jonah', 'Leon fährt vor. Wir stoppen die Zeit!'],
+  ],
+  raceInfo: [['info', 'Drück abwechselnd ◀ und ▶, damit der Tisch nach vorne ruckelt. Zweimal dieselbe Taste bringt nichts!']],
+  raceTime: 'Ziel! Leons Zeit: {t} Sekunden.',
+  raceLeonDone: [
+    ['jonah', 'Nicht schlecht! Die Zeit knacken wir trotzdem.'],
+    ['matthias', 'Jetzt wir zwei, Jonah. Drei, zwei, eins ... los!'],
+  ],
+  // die Lehrerin, die ins Klassenzimmer kommt, sagt nur das hier:
+  teacherSays: [['commandeur', '.....']],
+  afterTeacher: [
+    ['matthias', '...'],
+    ['jonah', 'Okay. Die kommt gleich mit Verstärkung wieder.'],
+    ['leon', 'Nichts wie raus hier!'],
+  ],
+  // ---------------------------------------------------------------- Flucht durch das Schulgebäude
+  split: [
+    ['jonah', 'Wir sollten uns aufteilen. Dann kriegen die uns nicht alle auf einmal.'],
+    ['matthias', 'Wir treffen uns draußen auf dem Schulhof!'],
+    ['jonah', 'Viel Glück, Leon!'],
+  ],
+  fleeInfo: [
+    ['leon', 'Da kommen sie schon. Mit Taschenlampen?!'],
+    ['info', 'Flieh ins Erdgeschoss und raus auf den Schulhof! Bleib aus den Lichtkegeln der Lehrer.'],
+    ['info', 'Zwei Wege führen nach unten: das enge Treppenhaus (oben links) oder die große Treppe (unten rechts).'],
+    ['info', 'In den Verstecken (gestrichelt markiert) sieht dich keiner, solange du stillstehst.'],
+  ],
+  caught: {
+    rosenbleck: 'STEHEN BLEIBEN, Freundchen!',
+    commandeur: 'Hab ich dich! In der Pause hat hier drin keiner was verloren!',
+    sonnenschein: 'Na, na, na ... wohin denn so eilig, junger Mann?',
+    dierrich: 'Huch! Halt, stehen bleiben!',
+    lieberrich: 'Leon? Raus mit dir, aber zack, zack!',
+  },
+  caughtAgain: [['info', 'Erwischt! Noch mal von vorne ...']],
+  easier: [['info', 'Die Batterien der Taschenlampen werden schwächer ... die Lichtkegel sind jetzt kürzer.']],
+  enterTreppe: [['leon', 'Mist! Herr Sonnenschein läuft im Treppenhaus auf und ab.']],
+  enterEtage1: [['leon', 'Die erste Etage. Da hinten leuchtet Frau Lieberrich herum.']],
+  enterAula: [['leon', 'Die Aula! Gleich hab ich’s geschafft ... wenn Frau Dierrich nicht aufpasst.']],
+  locked: [['leon', 'Abgeschlossen.']],
+  loch: [['leon', 'Da ist ja immer noch das faustgroße Loch in der Wand.']],
+  glaskasten: [['leon', 'Der Glaskasten mit der Bibliothek. In der Pause ist da natürlich keiner.']],
+  klasseZu: [['leon', 'Da gehe ich jetzt bestimmt nicht wieder rein!']],
+  piano: [['leon', 'Der Flügel in der Aula. Ganz kurz drauf rumklimpern? ... Lieber nicht.']],
+  // ---------------------------------------------------------------- Schulhof
+  outside: [['leon', 'Frische Luft! Geschafft!']],
+  // ENTWURF – Jonah und Matthias erzählen von ihrer Flucht (gerne umschreiben)
+  meetUp: [
+    ['jonah', 'Leon! Da bist du ja!'],
+    ['matthias', 'Und? Haben sie dich erwischt?'],
+  ],
+  leonRoute: {
+    treppe: [['leon', 'Fast! Ich bin durchs enge Treppenhaus, direkt an Herrn Sonnenschein vorbei.']],
+    gross: [['leon', 'Fast! Ich bin über die große Treppe, Frau Lieberrich hätte mich beinahe gehabt.']],
+  },
+  meetUp2: [
+    ['jonah', 'Ich hab mich auf dem Klo versteckt, bis Herr Rosenbleck dreimal vorbeigelaufen ist.'],
+    ['matthias', 'Und ich bin Frau Dierrich direkt in die Arme gelaufen. Hab gesagt, ich such meinen Turnbeutel. Hat sie geglaubt!'],
+    ['jonah', 'Kommt, wir gehen zu den anderen. Die stehen bestimmt schon an unserem Kreis.'],
+  ],
+  kreisHint: [['jonah', 'Na los, Leon! Die anderen warten am Kreis.']],
+  kreis: [
+    ['lisa', 'Da seid ihr ja endlich!'],
+    ['luisa', 'Wir haben gerade überlegt: Wir müssen unbedingt mal wieder alle zelten gehen!'],
+    ['wowo', 'Ja! Und dann müssen wir Matze anhauen, dass er für uns Alkohol kaufen geht.'],
+    ['alina', 'Der macht das bestimmt wieder.'],
+    ['jonah', 'Fürs nächste Mal sollten wir vielleicht auch einen Dolmetscher zum Zelten mitbringen. Nur für den Fall ...'],
+    ['lisa', 'Haha. Egal, kommt in den Kreis!'],
+    ['info', 'Alle gehen im Takt leicht in die Knie und wieder hoch. Drück ENTER genau auf den Takt!'],
+  ],
+  kreisGood: [['lisa', 'Perfekt im Takt, Leon!'], ['wowo', 'So muss das!']],
+  kreisOk: [['luisa', 'Na ja, fast im Takt.'], ['leon', 'Das war Absicht. Freestyle.']],
+  kreisBad: [['alina', 'Leon, du bist ja voll aus dem Takt!'], ['leon', 'Ich wippe halt in meinem eigenen Rhythmus.']],
+  kreisAfter: [
+    ['matthias', 'Kommt, wir gehen zur Tischtennisplatte. Die anderen Jungs spielen bestimmt schon.'],
+    ['jonah', 'Wir gehen schon mal vor. Komm einfach nach, Leon!'],
+  ],
+  kreisAgain: [['lisa', 'Noch mal wippen?', ['Klar!', 'Später']]],
+  maedels: ['Zelten! Ich bring die Chips mit.', 'Hast du schon die neue Folge gesehen?', 'Wir gehen nach der Schule noch in die Stadt.', 'Psst, nicht so laut!'],
+  rundlaufStart: [
+    ['lukas', 'Leon! Rundlauf! Du bist dabei.'],
+    ['nico', 'Gespielt wird mit dem Tennisball. Ohne Schläger, nur mit der Hand.'],
+    ['tufan', 'Jeder hat nur ein Leben. Wer danebenhaut, fliegt raus!'],
+    ['philipp', 'Und die letzten zwei spielen das Finale: eins gegen eins, bis drei Punkte.'],
+    ['info', 'Kommt der Ball zu dir, drück ENTER, sobald sich der Ring um den Ball schließt.'],
+  ],
+  rundlaufWait: [['lukas', 'Na komm schon, Leon! Wir warten auf dich.']],
+  rundlaufFrueh: [['lukas', 'Wir spielen gleich Rundlauf. Sobald Jonah und Matthias da sind, geht’s los!']],
+  rundlaufNach: [['nico', 'Und jetzt? Der Ball liegt auf dem Dach ...'], ['lukas', 'Hol ihn halt runter, Leon!']],
+  outLines: ['Mist!', 'Nein! Der war doch drin!', 'Och menno ...', 'Das zählt nicht!', 'Abgerutscht!', 'Unfair!'],
+  leonOut: [['leon', 'Nein! Raus!'], ['info', 'Leon ist raus. Mal sehen, wer gewinnt ...']],
+  finalInfo: 'Finale: {a} gegen {b}! Wer zuerst drei Punkte hat, gewinnt.',
+  leonWins: [['leon', 'JAAA! Gewonnen!'], ['leon', 'Weg damit!']],
+  winnerThrows: 'Gewonnen! Und weg mit dem Ding!',
+  shortThrow: [['leon', 'So geht das..!']],
+  wurfShock: [
+    ['nico', '...'],
+    ['lukas', 'Alter. Der Ball liegt auf dem Turnhallendach.'],
+    ['tufan', 'Wie hast du DAS denn gemacht?!'],
+    ['philipp', 'Naja. So weit wie Leon kann halt keiner werfen.'],
+    ['matthias', 'Und wer holt ihn jetzt runter?'],
+    ['jonah', 'Na, wer ihn raufgeworfen hat!'],
+  ],
+  ballHint: [['leon', 'Na gut ... dann klettere ich eben an der Turnhalle hoch.']],
+  turnhalle: [['leon', 'Die Turnhalle. An den Betonstreben an der Wand kann man theoretisch hochklettern ...']],
+  climbAsk: [['leon', 'Soll ich da hochklettern?', ['Hoch da!', 'Lieber nicht']]],
+  climbInfo: [['info', 'Drück abwechselnd ◀ und ▶, um dich an den Streben hochzuziehen!']],
+  roofUp: [['leon', 'Geschafft! Hier oben liegt ja allerhand rum ...']],
+  roofJunk: [['leon', 'Zwei Fußbälle, ein Frisbee und ein einzelner Turnschuh. Wer verliert denn einen Turnschuh?']],
+  roofBall: [['leon', 'Da ist ja unser Tennisball! Und runter damit!']],
+  aua: [['lara', 'Aua!']],
+  afterAua: [['leon', 'Ups ... ich glaub, ich hab jemanden getroffen.'], ['leon', 'Schnell wieder runter hier!']],
+  roofEdge: [['leon', 'Hier geht’s wieder runter.', ['Runterklettern', 'Noch bleiben']]],
+  lara: [['lara', 'Wer wirft denn hier Bälle vom Dach?!'], ['leon', 'Keine Ahnung! Ich war’s nicht!']],
+  kavita: [['leon', 'Hey, du bist doch die Neue, oder?']],
+  kavitaAfter: [['leon', 'UFF ...!'], ['info', 'Kavita sagt kein Wort. Sie dreht sich um und geht mit ihren Mädels davon.']],
+  recover: 'Leon muss sich erst mal erholen ... ENTER: durchatmen!',
+  recovered: [
+    ['leon', 'Autsch. Die werde ich so schnell nicht vergessen.'],
+    ['info', 'Ein paar Jahre später wird Kavita Leons feste Freundin. Aber das weiß hier noch keiner.'],
+  ],
+  kavitaGone: [['leon', 'Lieber nicht noch mal ansprechen. Meine Knie zittern immer noch.']],
+  kavitaFriends: ['Was willst DU denn?', 'Kavita redet nicht mit jedem.'],
+  schueler: [
+    'Hast du die Mathe-Hausaufgaben? Kann ich abschreiben?',
+    'Hast du meine Freundschaftsanfrage bei SchülerVZ schon angenommen?',
+    'Hast du schon Black Ops gezockt? Krass!',
+    'Gleich ist Bio. Keinen Bock.',
+    'Mein neues Handy hat ’ne Kamera mit fünf Megapixeln!',
+    'Nächste Stunde ist Vertretung. Vielleicht kriegen wir frei!',
+    'Wer hat meinen Edding geklaut?!',
+    'Am Kiosk gibt’s heute Pizzabrötchen!',
+  ],
+  basket: [['leon', 'Die Basketballkörbe. Einmal einen Dreier aus der Ecke ... irgendwann.']],
+  kaefig: [['leon', 'Der Käfig mit den Mülltonnen. Riecht genau so, wie er aussieht.']],
+  wiese: [['leon', 'Die Wiese neben der Turnhalle. Im Sommer liegen hier alle in der Sonne.']],
+  niedrig: [['leon', 'Das niedrige Gebäude. Nur eine Etage – da kommt man fast aufs Dach.']],
+  veranda: [['leon', 'Die Veranda. Wenn es regnet, quetscht sich hier die halbe Schule drunter.']],
+  zaun: [['leon', 'Der Zaun. Durch die Lücke in der Mitte kommt man zur Turnhalle und zur Tischtennisplatte.']],
+  eingangPause: [['leon', 'Rein? Jetzt? Nee, die Pause ist noch nicht vorbei!']],
+  // ---------------------------------------------------------------- Ende
+  gong: [['info', 'GONG! Die große Pause ist vorbei.'], ['leon', 'Schon vorbei? Na gut ... dann mal wieder rein.']],
+  // ===== PLATZHALTER – Jonah erwischt Leon am Eingang (dieser Dialog wird noch geschrieben) =====
+  jonahEnd: [
+    ['jonah', 'Leon! Warte mal kurz!'],
+    ['jonah', '[Platzhalter] Hier kommt Jonahs Gespräch mit Leon am Eingang hin.'],
+    ['leon', '[Platzhalter] Und hier Leons Antwort.'],
+    ['jonah', '[Platzhalter] Und dann gehen beide rein.'],
+  ],
+  // =====================================================================================
+};
+
+// Das Zeugnis am Ende von Level 2.
+const ZEUGNIS2 = {
+  school: 'Städtisches Gymnasium Wülfrath',
+  cls: 8,
+  year: 'Schuljahr 2010/2011',
+  remark: 'Leon ist ein zuverlässiger Streitschlichter, solange sich keiner streitet. Er beherrscht Münz Münz, Tischrennen und unauffälliges Verlassen des Schulgebäudes. Im Weitwurf ist er der ganzen Schule voraus.',
+  next: 'Versetzt in: Level 3',
+  sign: 'Die Schulleitung',
+  signRole: 'Unterschrift',
+  stamp: ['GYM', 'WÜLFRATH'],
 };

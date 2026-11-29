@@ -34,6 +34,37 @@ const TRACKS = {
     ],
     bass: [43, 50, 43, 50, 48, 43, 43, 50, 45, 52, 50, 45, 50, 45, 43, 50, 43, 50, 52, 47, 48, 43, 43, 50, 45, 52, 50, 45, 43, 50, 43, 50],
   },
+  // Level 2: lazy classroom groove, sneaking through the dark school, busy schoolyard
+  klasse2: {
+    bpm: 96, leadType: 'triangle', leadVol: 0.14, bassVol: 0.18, hat: true, kick: false,
+    lead: [
+      74, 0, 0, 71, 74, 0, 76, 0, 79, -1, 76, 0, 74, -1, -1, 0,
+      71, 0, 0, 69, 71, 0, 74, 0, 67, -1, -1, -1, 0, 0, 0, 0,
+      74, 0, 0, 71, 74, 0, 76, 0, 79, -1, 81, 0, 83, -1, 81, 79,
+      76, 0, 74, 0, 71, 0, 74, -1, 67, -1, -1, -1, 0, 0, 0, 0,
+    ],
+    bass: [43, 0, 50, 0, 40, 0, 47, 0, 36, 0, 43, 0, 38, 0, 45, 0, 43, 0, 50, 0, 40, 0, 47, 0, 36, 0, 38, 0, 43, 0, 43, 0],
+  },
+  sneak: {
+    bpm: 92, leadType: 'square', leadVol: 0.035, bassVol: 0.2, hat: true, kick: true,
+    lead: [
+      69, 0, 0, 72, 0, 0, 71, 0, 69, 0, 0, 0, 0, 0, 64, 0,
+      65, 0, 0, 69, 0, 0, 68, 0, 64, -1, -1, 0, 0, 0, 0, 0,
+      69, 0, 0, 72, 0, 0, 76, 0, 75, 0, 0, 72, 0, 0, 71, 0,
+      69, 0, 68, 0, 69, 0, 71, 0, 64, -1, -1, 0, 0, 0, 0, 0,
+    ],
+    bass: [45, 45, 52, 45, 41, 41, 48, 41, 45, 45, 52, 45, 40, 40, 47, 44, 45, 45, 52, 45, 41, 41, 48, 41, 38, 38, 45, 40, 45, 0, 40, 0],
+  },
+  hof2: {
+    bpm: 126, leadType: 'square', leadVol: 0.04, bassVol: 0.19, hat: true, kick: true,
+    lead: [
+      74, 0, 78, 81, 86, 0, 81, 78, 79, 0, 83, 0, 81, 0, 78, 0,
+      76, 0, 79, 83, 81, 0, 79, 78, 76, -1, -1, 78, 74, -1, -1, 0,
+      74, 0, 78, 81, 83, 0, 81, 78, 79, 0, 78, 76, 78, 0, 74, 0,
+      76, 78, 79, 81, 83, 0, 85, 0, 86, -1, -1, 0, 81, 0, 74, 0,
+    ],
+    bass: [50, 57, 50, 57, 55, 50, 50, 57, 52, 59, 57, 52, 57, 52, 50, 57, 50, 57, 59, 54, 55, 50, 50, 57, 52, 59, 57, 52, 50, 57, 50, 57],
+  },
 };
 
 const Sound = {
@@ -186,6 +217,35 @@ const Sound = {
   },
   buzz() { this.tone(180 + Math.random() * 40, 0.3, { type: 'sawtooth', vol: 0.012, slide: 30 }); },
   caught() { this.tone(880, 0.1, { vol: 0.07 }); this.tone(660, 0.1, { vol: 0.07, delay: 0.1 }); this.tone(440, 0.25, { vol: 0.07, delay: 0.2 }); },
+  // ---- Level 2
+  coinTick(f = 1) { this.tone(2400 + Math.random() * 400, 0.02, { type: 'triangle', vol: 0.025 * f }); },
+  coinDrop() {
+    for (let i = 0; i < 9; i++) this.tone(2600 - i * 90, 0.03, { type: 'triangle', vol: 0.05, delay: i * 0.05 + i * i * 0.006 });
+    this.noise(0.08, { vol: 0.06, freq: 3000, q: 3, delay: 0.62 });
+  },
+  coinSpin() { [1900, 2500].forEach((f, i) => this.tone(f, 0.08, { type: 'triangle', vol: 0.05, delay: i * 0.03 })); this.noise(0.05, { vol: 0.05, freq: 4000, q: 2 }); },
+  flick() { this.noise(0.03, { vol: 0.2, freq: 3500, q: 2 }); this.tone(900, 0.05, { type: 'square', vol: 0.05, slide: -400 }); },
+  jolt() { this.tone(90, 0.12, { type: 'triangle', vol: 0.3, slide: -40 }); this.noise(0.1, { vol: 0.08, freq: 500, q: 1 }); },
+  scrape() { this.noise(0.18, { vol: 0.05, freq: 900, q: 6 }); },
+  alarm() { for (let i = 0; i < 4; i++) this.tone(i % 2 ? 1500 : 1900, 0.11, { type: 'square', vol: 0.06, delay: i * 0.12 }); },
+  whoosh() { this.noise(0.45, { vol: 0.12, freq: 700, q: 0.7 }); this.tone(500, 0.45, { type: 'sine', vol: 0.05, slide: 900 }); },
+  pok(f = 1) { this.tone(420 * f, 0.05, { type: 'triangle', vol: 0.18, slide: -150 }); this.noise(0.02, { vol: 0.05, freq: 1600, q: 2 }); },
+  thud() { this.tone(70, 0.25, { type: 'sine', vol: 0.35, slide: -30 }); this.tone(1200, 0.5, { type: 'sine', vol: 0.05, slide: -900, delay: 0.1 }); },
+  clap(delay = 0) { this.noise(0.06, { vol: 0.12, freq: 1500, q: 0.8, delay }); },
+  // A simple beat for the knee-bending circle: kick on every beat, clap on 2 and 4. Returns the time of beat 0.
+  playBeat(bpm, beats) {
+    if (!this.ctx) return this.now();
+    const t0 = this.ctx.currentTime + 0.4, b = 60 / bpm;
+    for (let i = 0; i < beats; i++) {
+      const d = t0 - this.ctx.currentTime + i * b;
+      this.tone(110, 0.12, { type: 'sine', vol: 0.3, slide: -70, delay: d, dest: this.song });
+      if (i % 2) this.noise(0.06, { vol: 0.1, freq: 1500, q: 0.8, delay: d, dest: this.song });
+      this.noise(0.03, { vol: 0.03, freq: 7000, filter: 'highpass', delay: d + b / 2, dest: this.song });
+      const m = [62, 66, 69, 66, 64, 67, 71, 67][i % 8];
+      this.tone(midi(m), b * 0.45, { type: 'square', vol: 0.03, delay: d, dest: this.song });
+    }
+    return t0;
+  },
 
   // Plays a sung melody [syllable, midi, eighths] with a little band. Returns the start time.
   playSong(song) {

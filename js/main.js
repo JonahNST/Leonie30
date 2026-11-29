@@ -3,7 +3,10 @@
 const FONT_UI = '"Pixelify Sans", monospace';
 const FONT_HAND = '"Schoolbell", "Comic Sans MS", cursive';
 const SAVE_KEY = 'leon30-progress';
-const VOICE = { leon: 420, jonah: 330, meiser: 760, info: 0 };
+const VOICE = {
+  leon: 420, jonah: 330, meiser: 760, info: 0, matthias: 380,
+  rosenbleck: 190, commandeur: 600, sonnenschein: 240, dierrich: 700, lieberrich: 640,
+};
 
 const Game = {
   mode: 'loading', t: 0, fade: 1, fadeDir: -1, state: {}, mem: new Set(), dialog: null,
@@ -16,9 +19,15 @@ const Game = {
     Input.init();
     addEventListener('resize', () => this.resize());
     this.resize();
-    const files = ['leon_sprites', 'jonah_sprites', 'leon_portrait', 'jonah_portrait', 'leon_full', 'jonah_full'].map(f => `assets/${f}.png`);
-    const [leonS, jonahS, leonP, jonahP, leonF, jonahF] = await Promise.all(files.map(loadImage));
-    this.res = { leon: new SheetChar(leonS, 28, 46), jonah: new SheetChar(jonahS, 32, 47), leonP, jonahP, leonF, jonahF };
+    const files = ['leon_sprites', 'jonah_sprites', 'leon_portrait', 'jonah_portrait', 'leon_full', 'jonah_full',
+      'leon2_sprites', 'jonah2_sprites', 'matthias_sprites', 'leon2_portrait', 'jonah2_portrait', 'matthias_portrait'].map(f => `assets/${f}.png`);
+    const [leonS, jonahS, leonP, jonahP, leonF, jonahF, leon2S, jonah2S, matthiasS, leon2P, jonah2P, matthiasP] = await Promise.all(files.map(loadImage));
+    this.res = {
+      leon: new SheetChar(leonS, 28, 46), jonah: new SheetChar(jonahS, 32, 47), leonP, jonahP, leonF, jonahF,
+      // Level 2 (Gymnasium): Leon, Jonah and Matthias a few years older
+      leon2: new SheetChar(leon2S, 27, 44), jonah2: new SheetChar(jonah2S, 26, 44), matthias: new SheetChar(matthiasS, 29, 44),
+      leon2P, jonah2P, matthiasP,
+    };
     try {
       await Promise.race([Promise.all([document.fonts.load(`16px ${FONT_UI}`), document.fonts.load(`20px ${FONT_HAND}`)]), new Promise(r => setTimeout(r, 2500))]);
     } catch (e) { /* fallback fonts */ }
@@ -55,8 +64,10 @@ const Game = {
 
   // ---------------------------------------------------------------- level & story helpers
   startLevel(n) {
-    this.level = LEVEL1;
+    this.level = n === 2 ? LEVEL2 : LEVEL1;
     this.state = {}; this.mem = new Set(); this.playT = 0; this.toasts = []; this.timers = [];
+    this.pending = null; this.script = null; this.dialog = null;
+    World.leon = n === 2 ? this.res.leon2 : this.res.leon;
     this.level.build(this.res);
     this.mode = 'card'; this.cardT = 0; this.fade = 1; this.fadeDir = -1;
     Sound.play(null);
@@ -146,7 +157,8 @@ const Game = {
     const o = this.overlay;
     this.overlay = null;
     if (o.kind === 'zeugnis') {
-      if (!this.progress.done.includes(1)) this.progress.done.push(1);
+      const n = this.level.n || 1;
+      if (!this.progress.done.includes(n)) this.progress.done.push(n);
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.progress)); } catch (e) { /* private mode */ }
       Sound.duck(false);
       this.mode = 'fade'; this.fadeDir = 1;
@@ -336,6 +348,7 @@ const Game = {
     else if (this.mode === 'card') this.drawCard(ctx);
     else {
       if (this.mode !== 'overlay' && this.mode !== 'song') this.drawHud(ctx);
+      if (this.mode !== 'overlay' && World.scene && World.scene.drawUI) World.scene.drawUI(ctx, this);
       if (this.mode === 'dialog') this.drawDialog(ctx);
       if (this.mode === 'song') this.drawSong(ctx);
       if (this.mode === 'overlay') {
@@ -448,16 +461,16 @@ const Game = {
   },
 
   drawCard(ctx) {
-    const a = Math.min(1, this.cardT * 2);
+    const a = Math.min(1, this.cardT * 2), n = this.level.n || 1, lv = LEVELS[n - 1];
     ctx.globalAlpha = a;
-    this.text(ctx, 'LEVEL 1', W / 2, 140, 54, '#ffd23f', 'center', 700);
-    this.text(ctx, 'Grundschule Radenberg', W / 2, 184, 26, '#ffffff', 'center', 700);
-    this.text(ctx, LEVELS[0].sub, W / 2, 212, 15, '#e8c48a', 'center');
-    ctx.drawImage(this.res.leonP, W / 2 - 128, 236, 48, 48);
-    ctx.drawImage(this.res.jonahP, W / 2 + 80, 236, 48, 48);
+    this.text(ctx, `LEVEL ${n}`, W / 2, 140, 54, '#ffd23f', 'center', 700);
+    this.text(ctx, lv.name, W / 2, 184, 26, '#ffffff', 'center', 700);
+    this.text(ctx, lv.sub, W / 2, 212, 15, '#e8c48a', 'center');
+    const faces = n === 2 ? [this.res.leon2P, this.res.matthiasP, this.res.jonah2P] : [this.res.leonP, this.res.jonahP];
+    const gap = faces.length === 2 ? 208 : 84, x0 = W / 2 - ((faces.length - 1) * gap) / 2 - 24;
     ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2;
-    ctx.strokeRect(W / 2 - 128, 236, 48, 48); ctx.strokeRect(W / 2 + 80, 236, 48, 48);
-    this.text(ctx, '&', W / 2, 268, 20, '#e8c48a', 'center', 700);
+    faces.forEach((f, i) => { ctx.drawImage(f, x0 + i * gap, 236, 48, 48); ctx.strokeRect(x0 + i * gap, 236, 48, 48); });
+    if (faces.length === 2) this.text(ctx, '&', W / 2, 268, 20, '#e8c48a', 'center', 700);
     ctx.globalAlpha = 1;
   },
 
@@ -468,11 +481,12 @@ const Game = {
   },
 
   drawHud(ctx) {
-    const sc = World.scene;
-    const lw = 168;
+    const sc = World.scene, label = `Level ${this.level.n || 1} · ${sc.title}`;
+    ctx.font = `700 13px ${FONT_UI}`;
+    const lw = Math.max(168, Math.ceil(ctx.measureText(label).width) + 28);
     this.hudAlpha(ctx, 8, 8, lw, 30);
     this.panel(ctx, 8, 8, lw, 30, '#fff2cf');
-    this.text(ctx, `Level 1 · ${sc.title}`, 8 + lw / 2, 28, 13, '#5e3c22', 'center', 700);
+    this.text(ctx, label, 8 + lw / 2, 28, 13, '#5e3c22', 'center', 700);
     const total = this.level.memories.length, n = this.mem.size, mw = 84;
     this.hudAlpha(ctx, W - mw - 8, 8, mw, 30);
     this.panel(ctx, W - mw - 8, 8, mw, 30, '#fff2cf');
@@ -507,8 +521,8 @@ const Game = {
 
   drawPortrait(ctx, who, px, py) {
     ctx.fillStyle = '#7a4a24'; ctx.fillRect(px - 2, py - 2, 96, 84);
-    if (who === 'leon') return ctx.drawImage(this.res.leonP, 0, 6, 160, 139, px, py, 92, 80);
-    if (who === 'jonah') return ctx.drawImage(this.res.jonahP, 0, 6, 160, 139, px, py, 92, 80);
+    const pics = this.level && this.level.portraits ? this.level.portraits(this.res) : { leon: this.res.leonP, jonah: this.res.jonahP };
+    if (pics[who]) return ctx.drawImage(pics[who], 0, 6, 160, 139, px, py, 92, 80);
     ctx.fillStyle = who === 'meiser' ? '#e9b98a' : '#9fd0e8'; ctx.fillRect(px, py, 92, 80);
     const talk = this.dialog && this.dialog.shown < this.dialog.lines[this.dialog.i][1].length && Math.floor(this.t * 8) % 2;
     if (who === 'meiser') {
@@ -518,8 +532,24 @@ const Game = {
       return;
     }
     const n = this.speakerNpc(who);
-    if (!n || !n.look) return;
-    const f = kidFrame(n.look, 'down', 1, 'stand', { mouth: talk ? 'open' : 'smile', eyes: 'open' });
+    const look = n ? n.adult || n.look : this.level && this.level.lookOf && this.level.lookOf(who);
+    if (look && look.top) {
+      // a teacher: head and shoulders of the adult sprite
+      const f = adultFrame(look, 'down', 1, { talk, light: false });
+      const hy = Math.round(ADULT_H - 1 - 3 - (look.h || 76) * 0.31 - (look.h || 76) * 0.32 + 2 - 12);
+      ctx.fillStyle = '#e9c8a0'; ctx.fillRect(px, py, 92, 80);
+      ctx.drawImage(f, 2, hy - 12, 40, 36, px + 6, py + 2, 80, 72);
+      ctx.drawImage(f, 2, hy + 23, 40, 2, px + 6, py + 74, 80, 6);
+      return;
+    }
+    if (!look) {
+      // somebody we can't see: a dark silhouette with a question mark
+      ctx.fillStyle = '#5a7a9a'; ctx.beginPath(); ctx.arc(px + 46, py + 32, 17, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(px + 20, py + 52, 52, 28);
+      this.text(ctx, '?', px + 46, py + 40, 22, '#d8e8f4', 'center', 700);
+      return;
+    }
+    const f = kidFrame(look, 'down', 1, 'stand', { mouth: talk ? 'open' : 'smile', eyes: 'open' });
     ctx.drawImage(f, 0, 0, 36, 40, px + 10, py, 72, 80);
   },
 
@@ -749,47 +779,49 @@ const Game = {
     ctx.save();
     ctx.translate(W / 2, H / 2); ctx.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop); ctx.translate(-W / 2, -H / 2);
     ctx.globalAlpha = pop;
-    const x = 64, y = 10, w = W - 128, h = H - 20;
+    const x = 64, y = 10, w = W - 128, h = H - 20, Z = this.level.zeugnis || ZEUGNIS, n = this.level.n || 1;
     ctx.fillStyle = '#3b2416'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
     ctx.fillStyle = '#fbf8ee'; ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = '#9ab0c8'; ctx.lineWidth = 1; ctx.strokeRect(x + 8, y + 8, w - 16, h - 16);
-    this.text(ctx, ZEUGNIS.school, W / 2, y + 26, 11, '#6a6a7a', 'center', 600);
+    this.text(ctx, Z.school, W / 2, y + 26, 11, '#6a6a7a', 'center', 600);
     this.text(ctx, 'ZEUGNIS', W / 2, y + 56, 30, '#24305e', 'center', 700);
-    this.text(ctx, `Klasse 4 · ${ZEUGNIS.year} · Fach: Große Pause`, W / 2, y + 72, 11, '#6a6a7a', 'center');
+    this.text(ctx, `Klasse ${Z.cls || 4} · ${Z.year} · Fach: Große Pause`, W / 2, y + 72, 11, '#6a6a7a', 'center');
     this.text(ctx, 'für', x + 30, y + 98, 12, '#6a6a7a', 'left');
     this.text(ctx, 'Leon', x + 56, y + 100, 24, '#2a4aa8', 'left', 400, FONT_HAND);
-    ctx.drawImage(this.res.leonP, x + w - 84, y + 22, 58, 58);
+    ctx.drawImage(n === 2 ? this.res.leon2P : this.res.leonP, x + w - 84, y + 22, 58, 58);
     ctx.strokeStyle = '#3b2416'; ctx.lineWidth = 2; ctx.strokeRect(x + w - 84, y + 22, 58, 58);
     const grades = this.level.grades();
     grades.push(['Erinnerungen gefunden', `${this.mem.size} von ${this.level.memories.length}`]);
+    const step = grades.length > 8 ? 15 : 17;
     grades.forEach(([f, g], i) => {
-      const ry = y + 122 + i * 17;
+      const ry = y + 122 + i * step;
       ctx.fillStyle = i % 2 ? 'rgba(154,176,200,0.12)' : 'rgba(154,176,200,0.25)'; ctx.fillRect(x + 24, ry - 12, w - 48, 16);
       this.text(ctx, f, x + 32, ry, 12, '#3b3b4a', 'left', 600);
       this.text(ctx, g, x + w - 32, ry, 12, '#24305e', 'right', 700);
     });
-    const by = y + 122 + grades.length * 17 + 4;
-    this.wrap(ctx, 'Bemerkungen: ' + ZEUGNIS.remark, w - 64, 11).forEach((ln, i) => this.text(ctx, ln, x + 32, by + i * 13, 11, '#4a4a5a', 'left'));
-    this.text(ctx, ZEUGNIS.next, x + 32, y + h - 22, 16, '#3d8a3d', 'left', 700);
-    this.text(ctx, ZEUGNIS.sign, x + w - 92, y + h - 30, 22, '#2a4aa8', 'center', 400, FONT_HAND);
+    const by = y + 122 + grades.length * step + 4;
+    this.wrap(ctx, 'Bemerkungen: ' + Z.remark, w - 64, 11).forEach((ln, i) => this.text(ctx, ln, x + 32, by + i * 13, 11, '#4a4a5a', 'left'));
+    this.text(ctx, Z.next, x + 32, y + h - 22, 16, '#3d8a3d', 'left', 700);
+    this.text(ctx, Z.sign, x + w - 92, y + h - 30, 22, '#2a4aa8', 'center', 400, FONT_HAND);
     ctx.fillStyle = '#6a6a7a'; ctx.fillRect(x + w - 150, y + h - 26, 116, 1);
-    this.text(ctx, 'Klassenlehrerin', x + w - 92, y + h - 14, 10, '#6a6a7a', 'center');
+    this.text(ctx, Z.signRole || 'Klassenlehrerin', x + w - 92, y + h - 14, 10, '#6a6a7a', 'center');
     // stamp
+    const [st1, st2] = Z.stamp || ['GGS', 'RADENBERG'];
     ctx.save(); ctx.translate(x + w - 200, y + h - 40); ctx.rotate(-0.25);
     ctx.strokeStyle = 'rgba(60,90,200,0.6)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke();
-    this.text(ctx, 'GGS', 0, -2, 10, 'rgba(60,90,200,0.7)', 'center', 700);
-    this.text(ctx, 'RADENBERG', 0, 9, 6, 'rgba(60,90,200,0.7)', 'center', 700);
+    this.text(ctx, st1, 0, -2, 10, 'rgba(60,90,200,0.7)', 'center', 700);
+    this.text(ctx, st2, 0, 9, 6, 'rgba(60,90,200,0.7)', 'center', 700);
     ctx.restore();
     ctx.restore();
-    if (o.t > 1 && Math.floor(this.t * 2) % 2 === 0) this.text(ctx, 'Level 1 geschafft!  ENTER: weiter', W / 2, H - 1, 12, '#fff6dc', 'center', 600);
+    if (o.t > 1 && Math.floor(this.t * 2) % 2 === 0) this.text(ctx, `Level ${n} geschafft!  ENTER: weiter`, W / 2, H - 1, 12, '#fff6dc', 'center', 600);
   },
 
   drawList(ctx) {
     ctx.fillStyle = 'rgba(18,12,8,0.55)'; ctx.fillRect(0, 0, W, H);
     const x = 134, y = 8, w = 380, h = 344;
     this.panel(ctx, x, y, w, h);
-    this.text(ctx, 'Erinnerungen – Level 1', W / 2, y + 30, 19, '#3b2416', 'center', 700);
+    this.text(ctx, `Erinnerungen – Level ${this.level.n || 1}`, W / 2, y + 30, 19, '#3b2416', 'center', 700);
     const step = Math.min(24, 270 / this.level.memories.length);
     this.level.memories.forEach((m, i) => {
       const ry = y + 54 + i * step, got = this.mem.has(m.id);

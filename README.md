@@ -17,15 +17,37 @@ Dann <http://localhost:8430> aufrufen.
 Pfeiltasten: laufen · SHIFT: rennen · ENTER: sprechen und benutzen · TAB: Erinnerungen · M: Ton an/aus.
 Auf Handy und Tablet erscheinen Touch-Tasten.
 
+## Die Level
+
+1. **Grundschule Radenberg (2007):** Klassenzimmer und Schulhof.
+2. **Gymnasium Wülfrath (2011):** Streitschlichter-Dienst im Klassenzimmer (Münz Münz, Tischrennen),
+   Flucht vor den Lehrern durch die 2. Etage, das Treppenhaus, die 1. Etage und die Aula,
+   dann der Schulhof (Kniewippen im Kreis, Rundlauf, Wurf aufs Turnhallendach, Kavita).
+
 ## Was du anpassen kannst
 
 - **Alle Texte und Dialoge:** `js/texte.js`
-  - Der Dialog zwischen Jonah und Leon ist mit `[Platzhalter]` markiert (`TEXT.jonah`).
+  - Level 1: `TEXT`. Die Dialoge zwischen Jonah und Leon sind mit `[Platzhalter]` markiert.
+  - Level 2: `TEXT2`. Noch offen ist das Gespräch am Eingang (`TEXT2.jonahEnd`, `[Platzhalter]`).
+    Die Lehrerin im Klassenzimmer sagt nur `.....` (`TEXT2.teacherSays`).
+    Der Bericht von Jonah und Matthias auf dem Schulhof (`TEXT2.meetUp2`) ist ein Entwurf.
   - Spieldauer auf der Startseite: `GIFT.playtime` (zurzeit ein Platzhalter).
-  - Level-Liste für die Auswahl: `LEVELS`.
-  - Namen der Nebenfiguren: `NAMES`.
-  - Lied, Abschiedsbuch-Seite und Zeugnis: `SONG`, `LETTER`, `ZEUGNIS`.
-- **Level 1 (Klassenzimmer und Schulhof):** `js/level1.js`
+  - Level-Liste für die Auswahl: `LEVELS`. Namen der Figuren: `NAMES`.
+  - Lied, Abschiedsbuch-Seite und Zeugnisse: `SONG`, `LETTER`, `ZEUGNIS`, `ZEUGNIS2`.
+- **Level 1:** `js/level1.js`
+- **Level 2:** `js/level2.js` (Klassenzimmer, Schulhof, Ablauf), `js/level2_flucht.js` (Schulgebäude
+  und Lehrer-Rundgänge), `js/level2_spiele.js` (Minispiele)
+
+## Vorlagen
+
+Die Vorlagen liegen außerhalb dieses Repos im Ordner darüber:
+
+- Figuren: `Figuren/Level 1` (Leon und Jonah, Grundschule) und `Figuren/Level 2` (Leon, Jonah, Matthias).
+  Daraus sind die Sprites und Porträts in `assets/` entstanden.
+- Grundrisse: `Grundrisse/Level 1` (Klassenzimmer, Schulhof) und `Grundrisse/Level 2`
+  (Klassenzimmer, 2. Etage, 1. Etage, Erdgeschoss, Schulhof).
+
+Fotos von Schulen und Klassen dienen nur als Vorlage und kommen nicht ins Spiel.
 
 ## Aufbau
 
@@ -33,9 +55,12 @@ Auf Handy und Tablet erscheinen Touch-Tasten.
 | --- | --- |
 | `js/gfx.js` | Pixel-Zeichenhilfen, Schrift, Tastatur und Touch |
 | `js/audio.js` | Musik und Soundeffekte (alles synthetisch) |
-| `js/chars.js` | Leon und Jonah aus den Sprite-Bildern, alle anderen Figuren gezeichnet |
+| `js/chars.js` | Sprite-Figuren (Leon, Jonah, Matthias), gezeichnete Kinder und Lehrer |
 | `js/props.js` | Möbel, Bäume, Tore, Rutsche, Zaun, Mauer usw. |
 | `js/world.js` | Kamera, Kollisionen, Bewegung, Zeichnen der Szene |
 | `js/level1.js` | Level 1: Karten nach den Grundrissen, Kinder, Fußball, Fangen, Lied |
+| `js/level2_spiele.js` | Level 2: Münz Münz, Tischrennen, Kniewippen, Rundlauf, Klettern |
+| `js/level2_flucht.js` | Level 2: Etagen, Treppenhaus, Aula, Lehrer mit Taschenlampen |
+| `js/level2.js` | Level 2: Klassenzimmer, Schulhof und Ablauf |
 | `js/main.js` | Startseite, Level-Auswahl, Dialoge, Erinnerungen, Zeugnis |
-| `assets/` | Leon und Jonah als Sprites, Porträts und Titelbild |
+| `assets/` | Leon, Jonah und Matthias als Sprites, Porträts und Titelbild |

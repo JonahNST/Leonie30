@@ -1089,6 +1089,7 @@ function* hopscotch() {
 
 // ================================================================== level object
 const LEVEL1 = {
+  n: 1,
   memories: MEM_L1,
   build(res) {
     this.scenes = { classroom: buildClassroom(res), yard: buildYard(res) };
