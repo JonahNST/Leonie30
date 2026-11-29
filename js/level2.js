@@ -11,45 +11,71 @@ const MEM_L2 = [
   { id: 'rundlauf', title: 'Rundlauf mit Tennisball', where: 'Schulhof' },
   { id: 'wurf', title: 'Der Wurf aufs Dach', where: 'Schulhof' },
   { id: 'dach', title: 'Auf dem Turnhallendach', where: 'Schulhof' },
+  { id: 'strafe', title: 'Ab zum Hausmeister', where: 'Schulhof' },
   { id: 'kavita', title: 'Die Neue', where: 'Schulhof' },
   { id: 'jonahEnde', title: 'Jonah am Eingang', where: 'Schulhof' },
 ];
 // everything that has to happen on the schoolyard before the gong
-const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
+const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
 
 (() => {
   // ================================================================== CLASSROOM (2.05, 2. Etage)
-  // Plan: door top left, board on the left wall, windows in the bottom wall,
-  // tables in three brackets (top row, two tables on the right, bottom row).
+  // Plan: door top left, board on the left wall (teacher's desk in front of it), windows in the bottom wall,
+  // tables in three brackets "]" open towards the board (a table on top, two on the right, one at the bottom).
+  // Between the brackets and between the two middle rows there are aisles to walk through.
   const CW = 724, CH = 546, FL = 96;
-  const TBL_H = [[221, 135], [356, 135], [490, 135], [221, 455], [360, 455], [498, 455]];   // 130 x 48
-  const TBL_V = [[296, 188], [436, 188], [576, 188], [301, 338], [443, 338], [584, 338]];   // 48 x 130
-  const COIN = { x: 286, y: 159 };   // the coin table is the first one of the top row
+  const HT = { w: 92, h: 32 }, VT = { w: 32, h: 84 };           // table sizes (horizontal / vertical)
+  const BX = [282, 437, 592], TOP_Y = 160, BOT_Y = 430, V_Y = [206, 330];
+  const TBL_H = [...BX.map(x => [x, TOP_Y]), ...BX.map(x => [x, BOT_Y])];
+  const TBL_V = [...BX.map(x => [x + HT.w - VT.w, V_Y[0]]), ...BX.map(x => [x + HT.w - VT.w, V_Y[1]])];
+  const COIN = { x: BX[0] + 34, y: TOP_Y + 16 };   // the coin table is the first one of the top row
+  const DESK = { x: 58, y: 262, w: 48, h: 90 };    // the teacher's desk in front of the board
 
   function tableSprite(vert, seed) {
-    const w = vert ? 48 : 130, h = vert ? 130 : 48, r = rng(seed);
-    return outlined(w, h + 16, p => {
-      p.rect(2, 10, 3, h + 5, '#6e7378').rect(w - 5, 10, 3, h + 5, '#6e7378');
+    const w = vert ? VT.w : HT.w, h = vert ? VT.h : HT.h, r = rng(seed);
+    return outlined(w, h + 14, p => {
+      p.rect(2, 8, 3, h + 4, '#6e7378').rect(w - 5, 8, 3, h + 4, '#6e7378');
       p.rect(0, 0, w, h, '#8d969c').rect(2, 2, w - 4, h - 4, '#5f9a6a');
       for (let i = 0; i < w * h / 40; i++) p.dot(2 + r() * (w - 4), 2 + r() * (h - 4), r() < 0.5 ? '#68a474' : '#578f62');
-      p.rect(0, h, w, 4, '#6e7378').rect(0, h, w, 1, '#a3abb0');
-      p.rect(3, h + 4, 3, 12, '#5a5f64').rect(w - 6, h + 4, 3, 12, '#5a5f64');
+      p.rect(0, h, w, 3, '#6e7378').rect(0, h, w, 1, '#a3abb0');
+      p.rect(3, h + 3, 2, 11, '#5a5f64').rect(w - 5, h + 3, 2, 11, '#5a5f64');
       // things on the table
-      if (r() < 0.7) p.rect(10 + r() * (w - 34), 6 + r() * (h - 26), 14, 10, ['#e9f0f8', '#f8e9a0', '#d8e8d0'][Math.floor(r() * 3)]);
-      if (r() < 0.5) p.rect(10 + r() * (w - 30), 8 + r() * (h - 24), 10, 3, ['#3d8bd0', '#c8392f', '#2a2a30'][Math.floor(r() * 3)]);
+      if (r() < 0.7) p.rect(6 + r() * (w - 24), 5 + r() * (h - 18), 11, 8, ['#e9f0f8', '#f8e9a0', '#d8e8d0'][Math.floor(r() * 3)]);
+      if (r() < 0.5) p.rect(6 + r() * (w - 20), 6 + r() * (h - 14), 8, 2, ['#3d8bd0', '#c8392f', '#2a2a30'][Math.floor(r() * 3)]);
     });
   }
   function chair2(face) {
-    return outlined(20, 30, p => {
+    return outlined(16, 24, p => {
       const seat = '#c88a4a', seatD = '#9a6230', frame = '#5a5f64';
       if (face === 'up' || face === 'down') {
-        p.rect(3, 14, 3, 15, frame).rect(14, 14, 3, 15, frame);
-        if (face === 'up') { p.rect(1, 12, 18, 6, seat).rect(1, 12, 18, 1, '#e0a868'); p.rect(2, 2, 16, 8, seat).rect(2, 2, 16, 2, '#e0a868').rect(3, 10, 2, 3, frame).rect(15, 10, 2, 3, frame); }
-        else { p.rect(2, 1, 16, 8, seatD).rect(3, 9, 2, 4, frame).rect(15, 9, 2, 4, frame); p.rect(1, 13, 18, 6, seat).rect(1, 13, 18, 1, '#e0a868'); }
+        p.rect(2, 11, 2, 12, frame).rect(12, 11, 2, 12, frame);
+        if (face === 'up') { p.rect(1, 10, 14, 5, seat).rect(1, 10, 14, 1, '#e0a868'); p.rect(2, 1, 12, 7, seat).rect(2, 1, 12, 2, '#e0a868').rect(3, 8, 2, 2, frame).rect(11, 8, 2, 2, frame); }
+        else { p.rect(2, 1, 12, 7, seatD).rect(3, 8, 2, 3, frame).rect(11, 8, 2, 3, frame); p.rect(1, 10, 14, 5, seat).rect(1, 10, 14, 1, '#e0a868'); }
       } else {
-        p.rect(2, 4, 4, 14, seatD).rect(2, 16, 16, 5, seat).rect(2, 16, 16, 1, '#e0a868');
-        p.rect(3, 21, 2, 8, frame).rect(15, 21, 2, 8, frame);
+        p.rect(1, 3, 3, 11, seatD).rect(1, 12, 13, 4, seat).rect(1, 12, 13, 1, '#e0a868');
+        p.rect(2, 16, 2, 7, frame).rect(12, 16, 2, 7, frame);
       }
+    });
+  }
+  // the teacher's desk: wooden top with the class register, a mug and the forgotten tally list
+  function deskSprite() {
+    const { w, h } = DESK;
+    return outlined(w, h + 16, p => {
+      p.rect(0, 0, w, h, '#8a5a32').rect(2, 2, w - 4, h - 4, '#b07a46').rect(2, 2, w - 4, 2, '#c8945e');
+      for (let y = 10; y < h - 4; y += 9) p.rect(3, y, w - 6, 1, '#a46e3e');
+      p.rect(0, h, w, 14, '#7a4a28').rect(0, h, w, 2, '#9a6a3a').rect(3, h + 4, w - 6, 8, '#6a4224');
+      p.rect(6, 8, 16, 22, '#c8392f').rect(6, 8, 16, 2, '#e05a4a').rect(8, 12, 12, 1, '#f4d0c8');        // class register
+      p.rect(28, 12, 8, 8, '#f4f4f0').rect(30, 14, 4, 4, '#5a3a20').rect(36, 14, 2, 4, '#f4f4f0');      // coffee mug
+      p.rect(10, 52, 28, 30, '#fdfbf3').rect(10, 52, 28, 3, '#e8e2d0');                                  // tally list
+      for (let y = 58; y < 80; y += 4) { p.rect(12, y, 10, 1, '#5a6a9a'); p.rect(24, y, 2 + ((y * 7) % 11), 1, '#3a3a46'); }
+      p.rect(26, 40, 14, 2, '#2a2a30').rect(38, 40, 2, 2, '#d8d8d8');                                    // pen
+    });
+  }
+  function teacherChair() {
+    return outlined(18, 28, p => {
+      p.rect(1, 2, 5, 16, '#3a3a46').rect(1, 2, 5, 2, '#5a5a66');
+      p.rect(1, 14, 15, 6, '#3a3a46').rect(1, 14, 15, 1, '#5a5a66');
+      p.rect(7, 20, 3, 5, '#5a5f64').rect(2, 25, 14, 2, '#5a5f64');
     });
   }
 
@@ -73,12 +99,17 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     // Streitschlichter poster, map, periodic table, clock, sink
     p.rect(176, 16, 70, 56, '#fdfbf3').rect(176, 16, 70, 10, '#5aa84a').text('STREIT-', 180, 18, '#ffffff');
     p.text('SCHLICHTER', 180, 30, '#2e6a3a').text('GR. PAUSE:', 180, 40, '#3a3a46').text('LEON +', 180, 50, '#c8392f').text('MATTHIAS', 180, 58, '#c8392f');
-    p.rect(262, 14, 120, 66, '#7a5a3a').rect(265, 17, 114, 60, '#a8d0e8');
-    for (let i = 0; i < 9; i++) p.ellipse(275 + r() * 95, 25 + r() * 45, 4 + r() * 10, 3 + r() * 7, ['#8ac06a', '#d8c070', '#c89a5a'][i % 3]);
-    p.text('EUROPA', 300, 70, '#3a3a46');
+    europeMap(p, 262, 14);
     p.rect(400, 16, 96, 58, '#fdfbf3');
     for (let y = 0; y < 7; y++) for (let x = 0; x < 18; x++) if (!(y < 1 && x > 0 && x < 17) && !(y < 3 && x > 1 && x < 12)) p.rect(402 + x * 5, 19 + y * 7, 4, 6, ['#f8c0c8', '#a8d8f0', '#ffe680', '#c8e8a8'][(x + y) % 4]);
-    p.ellipse(530, 34, 10, 10, '#4a4a4a').ellipse(530, 34, 8, 8, '#fbf7ea').rect(530, 28, 1, 6, '#2b1b16').rect(530, 34, 4, 1, '#7a2a2a');
+    // the wall clock: 9:35, the big break has just started
+    const cx = 532, cy = 38;
+    p.ellipse(cx, cy, 13, 13, '#3a3a40').ellipse(cx, cy, 11, 11, '#fbf7ea');
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; p.dot(Math.round(cx + Math.sin(a) * 9), Math.round(cy - Math.cos(a) * 9), k % 3 ? '#9a968e' : '#2b1b16'); }
+    const hand = (turn, len, col) => p.line(cx, cy, Math.round(cx + Math.sin(turn * Math.PI * 2) * len), Math.round(cy - Math.cos(turn * Math.PI * 2) * len), col);
+    hand(35 / 60, 8, '#2b1b16');
+    hand((9 + 35 / 60) / 12, 5, '#2b1b16');
+    p.dot(cx, cy, '#c8392f');
     p.rect(580, 30, 120, 66, '#f4f2ec');
     for (let y = 30; y < 96; y += 8) p.rect(580, y, 120, 1, '#d6d2c6');
     p.rect(600, 40, 34, 20, '#9aa3a9').rect(601, 41, 32, 18, '#cfe6f2').rect(650, 44, 30, 40, '#7a8a9a').rect(652, 46, 26, 36, '#9aaaba');
@@ -86,6 +117,8 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     p.rect(0, 0, 16, CH, '#cdb65a').rect(14, 0, 2, CH, '#e6cf6e');
     p.rect(0, 180, 14, 270, '#7d868c').rect(2, 186, 10, 258, '#2e5a44');
     for (let y = 196; y < 440; y += 14) p.rect(4, y, 6, 1, 'rgba(230,240,230,0.35)');
+    // chalk doodles seen from the side (look at the board for the close-up)
+    for (const [y, h] of [[214, 26], [262, 40], [330, 22], [376, 30]]) p.rect(5, y, 4, h, 'rgba(240,244,240,0.55)');
     p.rect(12, 186, 4, 258, '#9aa3a9');
     // right wall
     p.rect(CW - 16, 0, 16, CH, '#cdb65a').rect(CW - 16, 0, 2, CH, '#e6cf6e');
@@ -97,7 +130,32 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
       p.rect(x0, CH - 14, x1 - x0, 2, '#ffffff').rect(x0, CH - 4, x1 - x0, 2, '#ffffff');
     }
     // the race lane in front of the board: scratches on the floor
-    for (let i = 0; i < 18; i++) p.rect(110 + r() * 90, 130 + r() * 380, 1, 6 + r() * 14, '#8a908c');
+    for (let i = 0; i < 18; i++) p.rect(130 + r() * 96, 130 + r() * 380, 1, 6 + r() * 14, '#8a908c');
+  }
+
+  // A school map of Europe: sea, the countries in different colours, Wülfrath circled in red.
+  function europeMap(p, x, y) {
+    p.rect(x, y, 120, 66, '#7a5a3a').rect(x + 3, y + 3, 114, 60, '#9fcbe6');
+    for (let k = 0; k < 6; k++) p.rect(x + 3, y + 8 + k * 10, 114, 1, '#93bfdb');
+    const P = pts => pts.map(([a, b]) => [x + 3 + a, y + 3 + b]);
+    // mainland from Portugal round to the Balkans and Russia
+    p.poly(P([[10, 40], [16, 36], [26, 36], [30, 31], [36, 29], [42, 27], [47, 23], [52, 25], [58, 22], [64, 24], [72, 19], [84, 17], [98, 14], [114, 12], [114, 46],
+      [104, 44], [96, 47], [92, 52], [86, 55], [82, 49], [76, 46], [70, 46], [64, 40], [58, 38], [54, 40], [48, 42], [42, 44], [36, 48], [30, 52], [22, 56], [14, 55], [9, 50]]), '#a8d48a');
+    p.poly(P([[52, 39], [56, 38], [60, 43], [66, 49], [69, 54], [65, 56], [62, 52], [57, 47], [53, 44]]), '#8cc474');       // Italy
+    p.poly(P([[60, 55], [64, 54], [64, 57], [60, 57]]), '#8cc474');                                                        // Sicily
+    p.poly(P([[48, 2], [58, 0], [70, 1], [80, 4], [86, 10], [82, 16], [76, 12], [71, 17], [66, 22], [62, 20], [60, 14], [56, 20], [51, 22], [46, 16], [44, 9]]), '#b8dc9c'); // Scandinavia
+    p.poly(P([[29, 13], [33, 11], [35, 16], [37, 22], [35, 28], [30, 30], [27, 25], [30, 21], [28, 17]]), '#e6b48e');          // Great Britain
+    p.poly(P([[21, 19], [25, 18], [26, 23], [22, 25], [20, 22]]), '#9ccc7c');                                              // Ireland
+    p.poly(P([[10, 41], [26, 38], [31, 42], [29, 49], [21, 55], [13, 54], [9, 48]]), '#f2d27a');                           // Spain
+    p.poly(P([[28, 34], [37, 30], [44, 32], [45, 38], [41, 43], [34, 45], [31, 41]]), '#ecb6bc');                           // France
+    p.poly(P([[44, 25], [51, 24], [56, 27], [56, 35], [50, 37], [45, 34], [44, 29]]), '#f4e07a');                           // Germany
+    p.poly(P([[56, 25], [66, 24], [69, 31], [62, 34], [57, 33]]), '#c8aee0');                                              // Poland
+    p.poly(P([[45, 22], [49, 21], [50, 24], [46, 25]]), '#e8a06a');                                                         // Denmark
+    p.poly(P([[70, 34], [84, 30], [92, 36], [90, 44], [80, 46], [72, 42]]), '#d8c08a');                                    // Balkans
+    // capitals and the red circle around Wülfrath
+    for (const [a, b] of [[49, 28], [37, 36], [19, 47], [33, 22], [60, 46], [62, 29]]) p.dot(x + 3 + a, y + 3 + b, '#3a3a46');
+    p.ring(x + 3 + 46, y + 3 + 30, 4, 3, '#d8332a');
+    p.text('EUROPA', x + 92, y + 55, '#3a3a46');
   }
 
   function buildClassroom(res) {
@@ -107,36 +165,33 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     const ch = { up: chair2('up'), down: chair2('down'), right: chair2('side') };
     ch.left = flipX(ch.right);
     TBL_H.forEach(([x, y], i) => {
-      props.push(prop(tableSprite(false, 50 + i), x - 1, y - 1, y + 48));
-      solids.push({ x, y: y + 4, w: 130, h: 44 });
+      props.push(prop(tableSprite(false, 50 + i), x - 1, y - 1, y + HT.h));
+      solids.push({ x, y: y + 3, w: HT.w, h: HT.h - 1 });
       const top = i < 3;
-      for (const cx of [x + 30, x + 96]) {
-        if (i === 0 && cx === x + 30) continue;   // Matthias' end of the coin table stays free
-        const cy = top ? y - 6 : y + 66;
-        props.push(prop(ch[top ? 'down' : 'up'], cx - 10, cy - 28, cy));
-        solids.push({ x: cx - 7, y: cy - 6, w: 14, h: 6 });
+      for (const cx of [x + 24, x + 68]) {
+        if (i === 0 && cx === x + 24) continue;   // Jonah's place at the coin table stays free
+        const cy = top ? y - 4 : y + HT.h + 20;
+        props.push(prop(ch[top ? 'down' : 'up'], cx - 8, cy - 22, cy));
+        solids.push({ x: cx - 6, y: cy - 5, w: 12, h: 5 });
       }
     });
     TBL_V.forEach(([x, y], i) => {
-      props.push(prop(tableSprite(true, 70 + i), x - 1, y - 1, y + 130));
-      solids.push({ x, y: y + 4, w: 48, h: 126 });
-      for (const cy of [y + 40, y + 100]) {
-        props.push(prop(ch.left, x + 50, cy - 28, cy));
-        solids.push({ x: x + 52, y: cy - 6, w: 14, h: 6 });
+      props.push(prop(tableSprite(true, 70 + i), x - 1, y - 1, y + VT.h));
+      solids.push({ x, y: y + 3, w: VT.w, h: VT.h - 1 });
+      for (const cy of [y + 26, y + 66]) {
+        props.push(prop(ch.left, x + VT.w + 1, cy - 22, cy));
+        solids.push({ x: x + VT.w + 3, y: cy - 5, w: 12, h: 5 });
       }
     });
-    // teacher's desk in front of the board
-    const desk = outlined(54, 90, p => {
-      p.rect(0, 0, 54, 74, '#8a5a32').rect(2, 2, 50, 70, '#b07a46').rect(2, 2, 50, 2, '#c8945e');
-      p.rect(10, 12, 18, 14, '#f4f4f0').rect(30, 40, 12, 18, '#3d8bd0').rect(8, 50, 14, 4, '#2a2a30');
-      p.rect(0, 74, 54, 6, '#6a4224').rect(2, 80, 4, 10, '#5a3a20').rect(48, 80, 4, 10, '#5a3a20');
-    });
-    props.push(prop(desk, 24, 262, 352)); solids.push({ x: 24, y: 268, w: 56, h: 84 });
+    // the teacher's desk in front of the board, the teacher's chair between desk and board
+    props.push(prop(deskSprite(), DESK.x - 1, DESK.y - 1, DESK.y + DESK.h + 10));
+    solids.push({ x: DESK.x, y: DESK.y + 4, w: DESK.w, h: DESK.h + 8 });
+    props.push(prop(teacherChair(), 28, 286, 312)); solids.push({ x: 28, y: 306, w: 16, h: 6 });
     props.push(prop(binSprite(), 690, 104, 122)); solids.push({ x: 690, y: 112, w: 18, h: 10 });
 
     // ---- people
     const matthias = L2.sheetNpc(res.matthias, {
-      id: 'matthias', x: COIN.x - 78, y: COIN.y + 10, face: 'right', zw: 44, zh: 46,
+      id: 'matthias', x: BX[0] - 14, y: COIN.y + 10, face: 'right', zw: 44, zh: 46,
       talk() { talkCoin(); }, marker: () => Game.state.introDone && !Game.state.coinDone && !Game.state.coinRunning,
     });
     const jonah = L2.sheetNpc(res.jonah2, {
@@ -165,13 +220,13 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
         const p = new Pix(ctx), st = Game.state;
         // red stains on the coin table, the coin
         const rs = rng(77);
-        for (let i = 0; i < (st.coin ? st.coin.stains : 0); i++) p.ellipse(COIN.x - 40 + rs() * 80, COIN.y - 12 + rs() * 24, 1 + Math.floor(rs() * 2), 1, '#a8383a');
+        for (let i = 0; i < (st.coin ? st.coin.stains : 0); i++) p.ellipse(COIN.x - 30 + rs() * 70, COIN.y - 10 + rs() * 20, 1 + Math.floor(rs() * 2), 1, '#a8383a');
         if (!st.coinDone) p.ellipse(COIN.x, COIN.y - 4, 2, 2, '#e8c44a');
         if (st.doorOpen) p.rect(60, 18, 70, 78, '#2c2622').rect(60, 18, 9, 78, '#a8743e');
       },
       extraObjs(objs) {
         if (!Game.state.raceOn) return;
-        for (const tb of raceTables) objs.push({ sort: tb.y + 66, draw: ctx => ctx.drawImage(tb.img, Math.round(tb.x - 25), Math.round(tb.y - 66)) });
+        for (const tb of raceTables) objs.push({ sort: tb.y + 52, draw: ctx => ctx.drawImage(tb.img, Math.round(tb.x - VT.w / 2 - 1), Math.round(tb.y - 48)) });
       },
       drawUI(ctx) {
         const st = Game.state;
@@ -181,9 +236,11 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     };
     const Z = (id, x, y, w, h, hx, hy, use) => zones.push({ id, x, y, w, h, hx, hy, use });
     Z('door', 56, 96, 78, 16, 95, 60, () => say(Game.state.coinDone ? TEXT2.waitMuenz : [['leon', 'Wir sind doch Streitschlichter. Wir müssen hierbleiben ... eigentlich.']]));
-    Z('tafel', 14, 180, 16, 270, 24, 220, () => say([['info', 'An der Tafel steht noch die Mathe-Aufgabe von der letzten Stunde. Und jemand hat „Bayern Meister“ in die Ecke geschrieben.']]));
+    Z('tafel', 14, 180, 16, 270, 24, 220, () => Game.openPaper('tafel', () => say(TEXT2.tafel)));
+    Z('pult', DESK.x - 4, DESK.y, DESK.w + 8, DESK.h + 16, DESK.x + DESK.w / 2, DESK.y - 20, () => Game.openPaper('liste', () => say(TEXT2.liste)));
     Z('poster', 176, 96, 70, 14, 210, 40, () => say([['leon', 'Streitschlichter in der großen Pause: Leon und Matthias. Steht da so. Offiziell.']]));
-    Z('karte', 262, 96, 120, 14, 322, 40, () => say([['leon', 'Die Europakarte. Irgendwer hat Wülfrath mit Edding dick eingekreist.']]));
+    Z('karte', 262, 96, 120, 14, 322, 40, () => say([['leon', 'Die Europakarte. Irgendwer hat Wülfrath mit rotem Edding eingekreist.']]));
+    Z('uhr', 518, 96, 30, 14, 532, 52, () => say(TEXT2.uhr));
     Z('pse', 400, 96, 96, 14, 448, 40, () => say([['leon', 'Das Periodensystem. Chemie ist nach der Pause. Bloß nicht dran denken.']]));
     Z('waschbecken', 580, 96, 120, 14, 640, 50, () => say([['leon', 'Das Waschbecken. Seife ist schon seit Wochen leer.']]));
     Z('fenster', 47, CH - 32, 630, 18, 360, CH - 50, () => say([['leon', 'Draußen auf dem Schulhof ist die halbe Schule. Und wir sitzen hier drin.']]));
@@ -211,7 +268,9 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     Game.state.doorOpen = false; Sound.door();
     j.face = 'right';
     yield { say: TEXT2.intro.slice(4, 9) };
-    j.auto = { x: COIN.x, y: COIN.y - 32, speed: 80, face: 'down' };
+    j.auto = { x: 220, y: 136, speed: 80 };
+    yield { until: () => !j.auto };
+    j.auto = { x: BX[0] + 24, y: TOP_Y - 6, speed: 80, face: 'down' };
     yield { until: () => !j.auto };
     yield { say: TEXT2.intro.slice(9) };
     Game.state.introDone = true;
@@ -221,7 +280,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
   function* coinScript() {
     const st = Game.state, pl = World.player, sc = World.scene;
     st.coinRunning = true;
-    pl.auto = { x: COIN.x - 30, y: COIN.y + 46, speed: 100, ghost: true, face: 'up' };
+    pl.auto = { x: COIN.x - 4, y: COIN.y + 44, speed: 100, ghost: true, face: 'up' };
     yield { until: () => !pl.auto };
     sc.jonah.face = 'down'; sc.matthias.face = 'right';
     yield { say: TEXT2.muenzStart };
@@ -241,8 +300,8 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     st.raceOn = true;
     t0.y = t1.y = L2.RACE.y0;
     pl.x = t0.x; pl.y = t0.y + 10; pl.lift = 16; pl.sortBias = 60; pl.face = 'down';
-    sc.jonah.x = 236; sc.jonah.y = 236; sc.jonah.face = 'left';
-    sc.matthias.x = 240; sc.matthias.y = 296; sc.matthias.face = 'left';
+    sc.jonah.x = 258; sc.jonah.y = 236; sc.jonah.face = 'left';
+    sc.matthias.x = 260; sc.matthias.y = 300; sc.matthias.face = 'left';
     yield { wait: 0.2 };
     Game.fadeDir = -1;
     yield { until: () => Game.fade <= 0 };
@@ -257,7 +316,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     yield { say: [['info', TEXT2.raceTime.replace('{t}', time.toFixed(1).replace('.', ','))]] };
     Game.found('tischrennen');
     // Leon gets off, Jonah and Matthias get on
-    pl.lift = 0; pl.sortBias = 0; pl.x = 250; pl.y = 260; pl.face = 'left';
+    pl.lift = 0; pl.sortBias = 0; pl.x = 256; pl.y = 268; pl.face = 'left';
     Sound.hop();
     yield { say: TEXT2.raceLeonDone };
     for (const [n, tb] of [[sc.jonah, t0], [sc.matthias, t1]]) { tb.y = L2.RACE.y0; n.x = tb.x; n.y = tb.y + 10; n.lift = 16; n.sortBias = 60; n.face = 'down'; }
@@ -299,11 +358,22 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
   // Plan units are scaled by 5.4 (Grundrisse/Level 2/Schulhof.svg).
   const YW = 1380, YH = 1500;
   const GYM = { x: 6, y: 6, w: 200, h: 486, H: 96 };
-  const CLIMB = { x: 160, y: 502 };
+  // the gym entrance lies higher than the yard: a terrace in front of the gym, stairs go up to it from the yard
+  const TERRACE = { x0: 6, x1: 346, y0: 492, y1: 548, face: 18, sx0: 176, sx1: 330, sy1: 632 };
+  const CLIMB = { x: 160, y: 508 };
   const TT = { x: 440, y0: 389, y1: 497 };                 // the concrete ping pong table
-  const CIRCLE = { x: 821, y: 891, r: 54 };                 // the friends' circle
+  const COURT = { x0: 512, x1: 1110, y0: 30, y1: 320 };     // one big basketball court between the two hoops
+  const HOOP_Y = 175, HOOPS = [{ pole: 506, rim: 533 }, { pole: 1116, rim: 1089 }];
+  const CIRCLE = { x: 821, y: 891, r: 54 };                 // where the friends stand (nothing painted on the ground)
   const DOORS = [[392, 1388], [686, 1388]];                 // glass doors of the main building
+  // front stairs; the top landing runs along the building and goes on as a raised walkway (the "Veranda")
+  // to the right wing and along it to the north, at the height of the top step
+  const STAIRS = { x0: 302, x1: 761, y0: 1253, y1: 1339 };
+  const WALK = { y0: 1339, hx0: 829, hy0: 1319, vx0: 1090, vy0: 982, x1: 1161, steps: 22 };
   const ROOF_BALL = { x: 96, y: 322 };
+  // things on the gym roof (ground coordinates of the roof): id, x, y
+  const ROOF_ITEMS = [['zauberwuerfel', 182, 244], ['zettel', 66, 252], ['tueten', 120, 336], ['roofJunk', 64, 430]];
+  L2.yardArrival = side => ({ x: DOORS[side === 'l' ? 0 : 1][0], y: 1374, face: 'up' });
 
   const circleSpot = k => {
     const a = -Math.PI / 2 + k * Math.PI * 2 / 7;
@@ -332,6 +402,48 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
       p.rect(ax, ay, 24, 18, '#9a9690').rect(ax, ay, 24, 3, '#b8b4aa').rect(ax + 4, ay + 6, 16, 8, '#5a5650');
     }
   }
+  // stairs going up away from the viewer: light treads, the risers face us
+  function stepsUp(p, x, y0, w, y1, n, light) {
+    const h = (y1 - y0) / n;
+    for (let i = 0; i < n; i++) {
+      const y = Math.round(y0 + i * h), c = shade(light, -0.05 * (n - 1 - i));
+      p.rect(x, y, w, Math.ceil(h), c).rect(x, y, w, 1, shade(c, 0.18));
+      p.rect(x, Math.round(y + h) - 5, w, 5, shade(c, -0.22)).rect(x, Math.round(y + h) - 5, w, 1, shade(c, -0.32));
+    }
+  }
+  // stairs going down away from the viewer (north): treads with a thin edge, getting a little darker
+  function stepsDown(p, x, y0, w, y1, n, light) {
+    const h = (y1 - y0) / n;
+    for (let i = 0; i < n; i++) {
+      const y = Math.round(y0 + i * h), c = shade(light, -0.08 * (n - 1 - i));
+      p.rect(x, y, w, Math.ceil(h), c);
+      if (i > 0) for (let k = 1; k <= 3; k++) p.rect(x, y - k, w, 1, `rgba(0,0,0,${0.16 - k * 0.04})`);   // the lower step lies in the shade
+      p.rect(x, y, w, 2, shade(c, 0.22)).rect(x, y + 2, w, 1, shade(c, -0.12));                           // the edge of this step
+    }
+    p.rect(x, y0 - 3, w, 3, 'rgba(0,0,0,0.12)');
+  }
+
+  function courtLines(p) {
+    const { x0, x1, y0, y1 } = COURT, cy = HOOP_Y, Wl = '#f2f0ea';
+    p.rect(x0, y0, x1 - x0, y1 - y0, '#88888c');
+    const r = rng(33);
+    for (let i = 0; i < 5000; i++) p.dot(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0), r() < 0.5 ? '#929296' : '#7e7e82');
+    p.frame(x0, y0, x1 - x0, y1 - y0, Wl).frame(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 2, Wl);
+    const mx = Math.round((x0 + x1) / 2);
+    p.rect(mx, y0, 2, y1 - y0, Wl);
+    p.ring(mx + 1, cy, 34, 28, Wl);
+    for (const [bx, dir] of [[x0, 1], [x1, -1]]) {
+      // the key and the free throw circle
+      const kx = dir > 0 ? bx : bx - 118;
+      p.frame(kx, cy - 46, 118, 92, Wl);
+      p.ring(bx + dir * 118, cy, 28, 24, Wl);
+      // the three point line
+      for (let a = -1.45; a <= 1.45; a += 0.01) {
+        const px = Math.round(bx + dir * (18 + Math.cos(a) * 150)), py = Math.round(cy + Math.sin(a) * 128);
+        if (py > y0 + 2 && py < y1 - 2) p.rect(px, py, 2, 1, Wl);
+      }
+    }
+  }
 
   function drawYardBg(p) {
     const r = rng(101);
@@ -340,25 +452,19 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     for (let i = 0; i < 24000; i++) p.dot(r() * YW, r() * 760, r() < 0.5 ? '#9a9a9e' : '#828286');
     pavers(p, 0, 724, YW, YH, 7, '#b8b2a6', '#a49e92');
     // lawn next to the gym
-    p.rect(206, 10, 140, 490, '#6aa84f');
-    for (let i = 0; i < 1600; i++) p.rect(206 + r() * 140, 10 + r() * 490, 1, 2, r() < 0.5 ? '#5f9a44' : '#7cbf5a');
-    // basketball courts
-    for (const [hx, hy] of [[529, 160], [1094, 174]]) {
-      p.rect(hx - 110, hy - 20, 220, 200, '#c86a4a').rect(hx - 106, hy - 16, 212, 192, '#d47a56');
-      p.frame(hx - 106, hy - 16, 212, 192, '#f4f0e8');
-      p.frame(hx - 30, hy - 16, 60, 90, '#f4f0e8');
-      p.ring(hx, hy + 74, 30, 18, '#f4f0e8');
-      p.ring(hx, hy - 16, 96, 120, '#f4f0e8');
-      p.rect(hx - 106, hy - 16, 212, 2, '#d47a56');
-    }
-    // the friends' circle painted on the courtyard
-    for (let k = 0; k < 3; k++) p.ring(CIRCLE.x, CIRCLE.y, CIRCLE.r + 6 + k, (CIRCLE.r + 6 + k) * 0.7, '#f4f0e8');
-    p.ring(CIRCLE.x, CIRCLE.y, CIRCLE.r - 16, (CIRCLE.r - 16) * 0.7, 'rgba(244,240,232,0.5)');
-    // big stairs next to the gym (top left) and in front of the main building
-    const steps = (x, y, w, h, n, light) => { for (let i = 0; i < n; i++) { const c = shade(light, -0.06 * i); p.rect(x, y + i * h / n, w, h / n, c).rect(x, y + i * h / n, w, 2, shade(c, 0.2)); } };
-    steps(5, 508, 195, 64, 5, '#c8c2b4');
-    steps(151, 508, 157, 124, 8, '#c8c2b4');
-    steps(302, 1253, 459, 129, 4, '#d2ccbe');
+    p.rect(206, 10, 140, 482, '#6aa84f');
+    for (let i = 0; i < 1600; i++) p.rect(206 + r() * 140, 10 + r() * 482, 1, 2, r() < 0.5 ? '#5f9a44' : '#7cbf5a');
+    courtLines(p);
+    // the terrace in front of the gym (higher than the yard) and the stairs going up to it
+    const T = TERRACE;
+    pavers(p, T.x0, T.y0, T.x1, T.y1, 13, '#c4beb0', '#b0aa9c');
+    p.rect(T.x0, T.y1, T.x1 - T.x0, T.face, '#a8a294').rect(T.x0, T.y1, T.x1 - T.x0, 2, '#d8d2c4').rect(T.x0, T.y1 + T.face - 3, T.x1 - T.x0, 3, '#86806f');
+    for (let x = T.x0 + 30; x < T.x1; x += 44) p.rect(x, T.y1 + 3, 1, T.face - 6, '#9a9486');
+    p.rect(T.x1, T.y0, 4, T.y1 + T.face - T.y0, '#86806f').rect(T.x1 + 4, T.y0 + 4, 4, T.y1 + T.face - T.y0, 'rgba(0,0,0,0.18)');
+    p.rect(T.x0, T.y1 + T.face, T.sx0 - T.x0, 4, 'rgba(0,0,0,0.18)').rect(T.sx1, T.y1 + T.face, T.x1 - T.sx1, 4, 'rgba(0,0,0,0.18)');
+    stepsUp(p, T.sx0, T.y1, T.sx1 - T.sx0, T.sy1, 5, '#cdc7b8');
+    p.rect(206, T.y0 - 4, T.x1 - 206, 4, '#86806f').rect(206, T.y0, T.x1 - 206, 2, '#ece8de');
+    for (const cx of [T.sx0 - 6, T.sx1]) p.rect(cx, T.y1 - 2, 6, T.sy1 - T.y1 + 2, '#b4ae9e').rect(cx, T.y1 - 2, 6, 2, '#d8d2c4').rect(cx, T.sy1 - 3, 6, 3, '#86806f');
     // the main building: roofs of the two wings and of the front part, red facade edge towards the yard
     flatRoof(p, 16, 832, 259, 668, 3);
     flatRoof(p, 1161, 832, 205, 668, 4);
@@ -366,6 +472,18 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     p.rect(271, 832, 6, 668, '#c8392f').rect(1157, 832, 6, 668, '#c8392f');
     p.rect(16, 828, 259, 6, '#c8392f').rect(1161, 828, 205, 6, '#c8392f').rect(275, 1386, 886, 6, '#c8392f');
     p.text('STÄDTISCHES GYMNASIUM WÜLFRATH', 470, 1420, '#5a5650');
+    // the big stairs down to the yard, the landing in front of the doors and the raised walkway at the same height
+    const S = STAIRS, Wk = WALK, top = '#d6d0c2';
+    stepsDown(p, S.x0, S.y0, S.x1 - S.x0, S.y1, 4, top);
+    pavers(p, 277, Wk.y0, Wk.x1, 1388, 15, top, '#c4beb0');
+    pavers(p, Wk.hx0, Wk.hy0, Wk.x1, Wk.y0 + 1, 17, top, '#c4beb0');
+    pavers(p, Wk.vx0, Wk.vy0, Wk.x1, Wk.hy0 + 1, 19, top, '#c4beb0');
+    stepsDown(p, Wk.vx0, Wk.vy0 - Wk.steps, Wk.x1 - Wk.vx0, Wk.vy0, 2, top);
+    // edges of the raised parts: light coping stone, shadow on the yard below
+    const edgeH = (x0, x1, y) => p.rect(x0, y - 3, x1 - x0, 3, '#ece8de').rect(x0, y, x1 - x0, 1, '#8a8478').rect(x0, y - 7, x1 - x0, 4, 'rgba(0,0,0,0.16)');
+    const edgeV = (x, y0, y1) => p.rect(x, y0, 3, y1 - y0, '#ece8de').rect(x - 1, y0, 1, y1 - y0, '#8a8478').rect(x - 6, y0, 5, y1 - y0, 'rgba(0,0,0,0.16)');
+    edgeH(277, S.x0, Wk.y0); edgeH(S.x1, Wk.hx0, Wk.y0); edgeH(Wk.hx0, Wk.vx0, Wk.hy0);
+    edgeV(Wk.hx0, Wk.hy0, Wk.y0); edgeV(Wk.vx0, Wk.vy0 - Wk.steps, Wk.hy0);
     // glass doors (seen from above as door recesses with a canopy)
     for (const [dx] of DOORS) {
       p.rect(dx - 40, 1386, 80, 22, '#f4f4f0').rect(dx - 36, 1388, 72, 14, '#7ab0cc').rect(dx - 1, 1388, 2, 14, '#f4f4f0');
@@ -398,16 +516,17 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
       p.text('TURNHALLE', 60, fy + 3, '#7a6a50');
     });
   }
+  // the low building on the right: one floor, yellow facade, no door on this side
   function lowBuildingSprite() {
-    const w = 140, fh = 50, h = 362 + fh;
+    const w = 154, fh = 50, h = 362 + fh;
     return sprite(w, h, p => {
       const r = rng(19);
       p.rect(0, 0, w, h - fh, '#7a7670');
       for (let i = 0; i < 1800; i++) p.dot(r() * w, r() * (h - fh), r() < 0.5 ? '#8a867e' : '#6a665e');
-      p.rect(0, 0, w, 4, '#a8a49a').rect(0, h - fh - 4, w, 4, '#b8b4aa');
-      p.rect(0, h - fh, w, fh, '#c8c2b4').rect(0, h - fh, w, 3, '#e0dacb');
-      for (let x = 10; x < w - 20; x += 34) p.rect(x, h - fh + 10, 24, 22, '#7ab0cc').rect(x + 2, h - fh + 12, 5, 18, 'rgba(255,255,255,0.4)');
-      p.rect(w - 30, h - fh + 8, 20, 42, '#5a6a7a');
+      p.rect(0, 0, w, 4, '#e6c84a').rect(0, h - fh - 4, w, 4, '#f0d86a').rect(0, 0, 4, h - fh, '#e6c84a').rect(w - 4, 0, 4, h - fh, '#e6c84a');
+      p.rect(0, h - fh, w, fh, '#e8c440').rect(0, h - fh, w, 3, '#f8dc70').rect(0, h - 4, w, 4, '#b8962a');
+      for (let x = 0; x < w; x += 22) p.rect(x, h - fh + 4, 1, fh - 8, '#d4b034');
+      for (let x = 12; x < w - 20; x += 34) p.rect(x, h - fh + 10, 24, 22, '#7ab0cc').rect(x + 2, h - fh + 12, 5, 18, 'rgba(255,255,255,0.4)').rect(x - 1, h - fh + 32, 26, 2, '#f4f0e0');
     });
   }
   function fenceSprite(len) {
@@ -437,12 +556,26 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
       p.rect(0, 108, 74, 5, '#8a867e');
     });
   }
-  function verandaRoof(x, y, w, h) {
-    return sprite(w, h, p => {
-      p.rect(0, 0, w, h, '#d8d8dc');
-      for (let i = 0; i < w; i += 16) p.rect(i, 0, 2, h, '#c0c0c6');
-      p.rect(0, 0, w, 3, '#f4f4f0').rect(0, h - 3, w, 3, '#a8a8b0');
+  // a basketball hoop seen from the side: pole behind the baseline, arm, backboard edge-on, rim and net
+  function hoopSide() {
+    return outlined(36, 98, q => {
+      q.rect(3, 16, 4, 81, '#7d868c').rect(3, 16, 1, 81, '#a9b2b8').rect(0, 94, 10, 4, '#5d6268');
+      q.rect(6, 20, 18, 3, '#7d868c').rect(6, 20, 18, 1, '#a9b2b8');
+      q.rect(22, 2, 4, 40, '#f4f4f0').rect(25, 2, 1, 40, '#c8c8cc').rect(22, 14, 4, 12, '#d8332a').rect(23, 16, 2, 8, '#f4f4f0');
+      q.ring(30, 36, 5, 2, '#e86a1a');
+      for (let i = -3; i <= 3; i += 2) q.line(30 + i, 38, 30 + i * 0.6, 47, '#ffffff');
     });
+  }
+  // railing on top of the edge of the raised walkway
+  function railH(len) {
+    return outlined(len, 14, q => {
+      q.rect(0, 2, len, 2, '#c8392f').rect(0, 2, len, 1, '#e86a5a');
+      for (let x = 0; x < len; x += 26) q.rect(x, 2, 2, 12, '#9a9a9e');
+      q.rect(len - 2, 2, 2, 12, '#9a9a9e');
+    });
+  }
+  function railPost() {
+    return outlined(3, 16, q => { q.rect(0, 0, 3, 16, '#9a9a9e').rect(0, 0, 3, 2, '#c8392f'); });
   }
 
   function buildYard(res) {
@@ -461,27 +594,30 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     solids.push({ x: 0, y: 716, w: 540, h: 10 }, { x: 842, y: 712, w: 538, h: 10 });
     P(concreteTableSprite(), TT.x - 37, TT.y0 - 4, TT.y1 + 12);
     solids.push({ x: TT.x - 37, y: TT.y0, w: 74, h: TT.y1 - TT.y0 + 8 });
-    // basketball hoops facing the yard (board towards the viewer)
-    const hoop = outlined(36, 96, q => {
-      q.rect(16, 30, 4, 64, '#7d868c').rect(16, 30, 1, 64, '#a9b2b8').rect(12, 92, 12, 4, '#5d6268');
-      q.rect(2, 0, 32, 22, '#f4f4f0').frame(2, 0, 32, 22, '#c8c8cc').frame(11, 6, 14, 10, '#d8332a');
-      q.ring(18, 26, 7, 2, '#e86a1a').ring(18, 26, 6, 2, '#e86a1a');
-      for (let i = -5; i <= 5; i += 2) q.line(18 + i, 28, 18 + i * 0.6, 37, '#ffffff');
-    });
-    P(hoop, 529 - 19, 160 - 96, 166);
-    P(hoop, 1094 - 19, 174 - 96, 180);
-    solids.push({ cx: 529, cy: 166, r: 6 }, { cx: 1094, cy: 180, r: 6 });
-    const trees = [[640, 60, 11, true], [760, 120, 12, false], [880, 40, 13, true], [330, 560, 14, false], [960, 470, 15, false], [1300, 600, 16, true], [70, 640, 17, false], [1100, 760, 18, false]];
+    // the terrace in front of the gym: its front wall and the low walls beside the stairs
+    const T = TERRACE;
+    solids.push({ x: 0, y: T.y1, w: T.sx0 - 6, h: T.face }, { x: T.sx0 - 6, y: T.y1, w: 6, h: T.sy1 - T.y1 }, { x: T.sx1, y: T.y1, w: 6, h: T.sy1 - T.y1 },
+      { x: T.sx1 + 6, y: T.y1, w: T.x1 - T.sx1 + 2, h: T.face }, { x: T.x1, y: T.y0, w: 8, h: T.y1 - T.y0 + T.face }, { x: 206, y: T.y0 - 4, w: T.x1 - 206, h: 5 });
+    // basketball hoops at both ends of the court, facing each other
+    const hoop = hoopSide();
+    P(hoop, HOOPS[0].pole - 5, HOOP_Y - 95, HOOP_Y);
+    P(flipX(hoop), HOOPS[1].pole - 30, HOOP_Y - 95, HOOP_Y);
+    for (const h of HOOPS) solids.push({ cx: h.pole, cy: HOOP_Y - 2, r: 6 });
+    const trees = [[430, 90, 11, true], [1170, 40, 12, false], [1168, 330, 13, false], [390, 620, 14, false], [960, 470, 15, false], [1300, 600, 16, true], [70, 650, 17, false], [1100, 760, 18, false]];
     for (const [x, y, s, big] of trees) {
       const img = treeSprite(s, big);
       P(img, x - img.width / 2, y - img.height + 8, y);
       solids.push({ cx: x, cy: y - 4, r: big ? 12 : 9 });
     }
-    // the veranda: pillars, roof drawn over the people (see-through when Leon is under it)
-    const pillar = outlined(8, 54, q => q.rect(0, 0, 8, 54, '#d8d8dc').rect(0, 0, 3, 54, '#f4f4f0'));
-    for (let x = 836; x < 1150; x += 70) { P(pillar, x, 1312, 1366); solids.push({ x, y: 1360, w: 8, h: 6 }); }
-    for (let y = 1000; y < 1300; y += 70) { P(pillar, 1096, y - 54, y); solids.push({ x: 1096, y: y - 6, w: 8, h: 6 }); }
-    const vRoofs = [{ x: 826, y: 1262, w: 335, h: 70, img: verandaRoof(0, 0, 335, 70) }, { x: 1091, y: 930, w: 70, h: 330, img: verandaRoof(0, 0, 70, 330) }];
+    // the raised walkway: edges are walls (you get up only via the stairs or the steps at its north end)
+    const Wk = WALK, S = STAIRS;
+    solids.push({ x: 277, y: Wk.y0 - 3, w: S.x0 - 277, h: 5 }, { x: S.x1, y: Wk.y0 - 3, w: Wk.hx0 - S.x1, h: 5 }, { x: Wk.hx0, y: Wk.hy0 - 3, w: Wk.vx0 - Wk.hx0, h: 5 },
+      { x: Wk.hx0 - 2, y: Wk.hy0 - 3, w: 5, h: Wk.y0 - Wk.hy0 + 3 }, { x: Wk.vx0 - 3, y: Wk.vy0 - Wk.steps, w: 5, h: Wk.hy0 - Wk.vy0 + Wk.steps },
+      { x: S.x0 - 4, y: S.y0 + 30, w: 4, h: S.y1 - S.y0 - 30 }, { x: S.x1, y: S.y0 + 30, w: 4, h: S.y1 - S.y0 - 30 });
+    P(railH(Wk.hx0 - S.x1), S.x1, Wk.y0 - 14, Wk.y0);
+    P(railH(Wk.vx0 - Wk.hx0 + 2), Wk.hx0, Wk.hy0 - 14, Wk.hy0);
+    const post = railPost();
+    for (let y = Wk.vy0; y <= Wk.hy0; y += 26) P(post, Wk.vx0 - 2, y - 16, y);
     // buildings and edges
     solids.push({ x: 16, y: 832, w: 259, h: 668 }, { x: 1161, y: 832, w: 219, h: 668 }, { x: 275, y: 1392, w: 886, h: 108 });
 
@@ -491,7 +627,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     const jonah = L2.sheetNpc(res.jonah2, { id: 'jonah', x: -40, y: 1200, hidden: true, zw: 40, zh: 46, talk() { yardTalk('jonah'); }, marker: () => markerFor('jonah') });
     const matthias = L2.sheetNpc(res.matthias, { id: 'matthias', x: -40, y: 1200, hidden: true, zw: 40, zh: 46, talk() { yardTalk('matthias'); } });
     npcs.push(jonah, matthias);
-    // ---- the friends at the circle
+    // ---- the friends, standing in a circle
     const girls = [
       ['lisa', 5, { skin: '#f6d0b8', hair: '#5a3420', style: 'long', shirt: '#2a6aa8', pants: '#2e3a5a' }, 3],
       ['luisa', 6, { skin: '#f8d4b4', hair: '#f0d070', style: 'bob', shirt: '#e25a4c', pants: '#3a3a44', stripes: '#ffffff', shoes: '#f4f4f0' }, -2],
@@ -505,54 +641,58 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
       return n;
     });
     npcs.push(...friends);
-    // ---- the boys at the ping pong table
+    // ---- the boys at the ping pong table (Lukas blond, Nico ginger)
     const boys = [
-      ['lukas', [TT.x - 16, TT.y0 - 18], { skin: '#f6d0b8', hair: '#6b3e1f', style: 'short', shirt: '#3a4a6a', pants: '#2e3a5a', short: true }],
-      ['nico', [TT.x + 16, TT.y0 - 18], { skin: '#f3c6a0', hair: '#2b1b16', style: 'spiky', shirt: '#c86a2a', pants: '#3a3a44' }],
-      ['tufan', [TT.x - 16, TT.y1 + 22], { skin: '#c8956a', hair: '#1b1210', style: 'short', shirt: '#2e6a4a', pants: '#2a2a30', short: true }],
-      ['philipp', [TT.x + 16, TT.y1 + 22], { skin: '#f8d4b4', hair: '#e8c070', style: 'curly', shirt: '#d8d8dc', pants: '#3a5a9a' }],
+      ['lukas', [TT.x - 16, TT.y0 - 18], { skin: '#f6d0b8', hair: '#ecc860', style: 'short', shirt: '#3a4a6a', pants: '#2e3a5a', short: true }],
+      ['nico', [TT.x + 16, TT.y0 - 18], { skin: '#f8d8c0', hair: '#c8521e', style: 'spiky', shirt: '#2e6a4a', pants: '#3a3a44' }],
+      ['tufan', [TT.x - 16, TT.y1 + 22], { skin: '#c8956a', hair: '#1b1210', style: 'short', shirt: '#c86a2a', pants: '#2a2a30', short: true }],
+      ['philipp', [TT.x + 16, TT.y1 + 22], { skin: '#f8d4b4', hair: '#6b3e1f', style: 'curly', shirt: '#d8d8dc', pants: '#3a5a9a' }],
     ].map(([id, [x, y], look]) => ({ id, look, x, y, solid: 9, zw: 34, zh: 40, face: y < TT.y0 ? 'down' : 'up', talk() { yardTalk(id); }, marker: id === 'lukas' ? () => markerFor('rundlauf') : null }));
     npcs.push(...boys);
     // ---- Kavita and her friends
-    const kavita = { id: 'kavita', look: { skin: '#b98060', hair: '#1b1210', style: 'long', shirt: '#e25a8a', pants: '#2e3a5a', shoes: '#f4f4f0' }, x: 960, y: 1080, face: 'left', solid: 9, zw: 34, zh: 40, talk() { kavitaTalk(this); } };
+    const kavita = L2.sheetNpc(res.kavita, { id: 'kavita', x: 960, y: 1080, face: 'left', zw: 34, zh: 46, talk() { kavitaTalk(this); }, marker: () => markerFor('kavita') });
     const kf = [
-      { id: 'kavita1', look: { skin: '#f3c6a0', hair: '#4a2c1d', style: 'ponytail', shirt: '#3d8bd0', pants: '#2a2a30' }, x: 990, y: 1066, face: 'left' },
-      { id: 'kavita2', look: { skin: '#e8b48c', hair: '#2b1b16', style: 'bob', shirt: '#f2c230', pants: '#3a5a9a' }, x: 982, y: 1102, face: 'up' },
+      { id: 'kavita1', look: { skin: '#f3c6a0', hair: '#4a2c1d', style: 'ponytail', shirt: '#3d8bd0', pants: '#2a2a30' }, x: 992, y: 1066, face: 'left' },
+      { id: 'kavita2', look: { skin: '#e8b48c', hair: '#2b1b16', style: 'bob', shirt: '#f2c230', pants: '#3a5a9a' }, x: 986, y: 1102, face: 'up' },
     ].map(n => Object.assign(n, { solid: 9, zw: 34, zh: 40, talk() { say([[n.id, TEXT2.kavitaFriends[n.id === 'kavita1' ? 0 : 1]]]); } }));
     npcs.push(kavita, ...kf);
-    // ---- Lara (appears after the ball came down from the roof)
-    const lara = { id: 'lara', look: { skin: '#f8d4b4', hair: '#b5652a', style: 'ponytail', shirt: '#f2c230', pants: '#3a3a44' }, x: 250, y: 660, face: 'up', hidden: true, solid: 9, zw: 34, zh: 40, talk() { say(TEXT2.lara); } };
-    npcs.push(lara);
+    // ---- Lara (appears after the ball came down from the roof), Herr Rosenbleck (after the climb)
+    const lara = { id: 'lara', look: { skin: '#f8d4b4', hair: '#b5652a', style: 'ponytail', shirt: '#f2c230', pants: '#3a3a44' }, x: 300, y: 690, face: 'up', hidden: true, solid: 9, zw: 34, zh: 40, talk() { say(TEXT2.lara); } };
+    const rosenbleck = L2.teacherNpc('rosenbleck', L2.LOOKS.rosenbleck, { x: -60, y: 0, hidden: true, light: false, tagRange: 0 });
+    npcs.push(lara, rosenbleck);
     // ---- the crowd: groups chatting, kids walking around, basketball players
     const r = rng(2011);
-    const groups = [[560, 860, 4], [1000, 900, 3], [420, 1100, 4], [760, 1180, 3], [1040, 1220, 3], [560, 300, 3], [800, 420, 3], [1150, 300, 3], [300, 380, 2], [640, 620, 3], [900, 600, 2], [1240, 900, 0]];
+    const crowd = [];
+    const groups = [[560, 860, 4], [1000, 900, 3], [420, 1100, 4], [760, 1180, 3], [1020, 1220, 3], [440, 240, 3], [800, 420, 3], [1160, 210, 2], [290, 380, 2], [640, 620, 3], [900, 600, 2]];
     let kid = 0;
+    const kidTalk = () => say([['schueler', TEXT2.schueler[Math.floor(Math.random() * TEXT2.schueler.length)]]]);
     for (const [gx, gy, n] of groups) {
       for (let i = 0; i < n; i++) {
         const a = i / n * Math.PI * 2 + r(), x = gx + Math.cos(a) * 22, y = gy + Math.sin(a) * 14;
-        const k = { id: 'kid' + (kid++), speaker: 'schueler', look: L2.randomLook(r, r() < 0.5), x, y, solid: 9, zw: 30, zh: 36 };
+        const k = { id: 'kid' + (kid++), speaker: 'schueler', look: L2.randomLook(r, r() < 0.5), x, y, solid: 9, zw: 30, zh: 36, talk: kidTalk };
         faceTo(k, gx, gy);
-        k.talk = function () { say([['schueler', TEXT2.schueler[(kid + Math.floor(Math.random() * 99)) % TEXT2.schueler.length]]]); };
-        npcs.push(k);
+        crowd.push(k);
       }
     }
-    // kids sitting on the front stairs and walking around
-    for (let i = 0; i < 6; i++) {
-      const k = { id: 'kid' + (kid++), speaker: 'schueler', look: L2.randomLook(r, r() < 0.5), x: 330 + i * 70 + r() * 20, y: 1290 + (i % 2) * 34, face: 'up', pose: 'sit', solid: 9, zw: 30, zh: 36 };
-      k.talk = () => say([['schueler', TEXT2.schueler[Math.floor(Math.random() * TEXT2.schueler.length)]]]);
-      npcs.push(k);
-    }
+    // kids on the front stairs, in little groups: some sit on the steps, one stands in front of them
+    const stairGroups = [
+      [[328, 1302, 'sit', 'right'], [370, 1302, 'sit', 'left'], [349, 1276, null, 'down']],
+      [[506, 1318, 'sit', 'right'], [552, 1318, 'sit', 'left'], [529, 1292, null, 'down'], [578, 1298, null, 'left']],
+      [[708, 1302, 'sit', 'right'], [748, 1302, 'sit', 'left'], [728, 1276, null, 'down']],
+    ];
+    for (const g of stairGroups) for (const [x, y, pose, face] of g) crowd.push({ id: 'kid' + (kid++), speaker: 'schueler', look: L2.randomLook(r, r() < 0.5), x, y, face, pose, solid: 9, zw: 30, zh: 36, talk: kidTalk });
+    npcs.push(...crowd);
     const walkers = [];
     for (let i = 0; i < 7; i++) {
-      const box = i < 4 ? [300, 760, 1100, 1240] : [260, 200, 1180, 660];
-      const k = { id: 'kid' + (kid++), speaker: 'schueler', look: L2.randomLook(r, r() < 0.5), x: box[0] + r() * (box[2] - box[0]), y: box[1] + r() * (box[3] - box[1]), solid: 0, zw: 30, zh: 36, box, pause: r() * 3 };
+      const box = i < 4 ? [300, 760, 1060, 1230] : [260, 340, 1180, 660];
+      const k = { id: 'kid' + (kid++), speaker: 'schueler', look: L2.randomLook(r, r() < 0.5), x: 0, y: 0, solid: 0, zw: 30, zh: 36, box, pause: r() * 3, talk: kidTalk };
+      do { k.x = box[0] + r() * (box[2] - box[0]); k.y = box[1] + r() * (box[3] - box[1]); } while (solids.some(s => boxHits(s, { x: k.x - 9, y: k.y - 6, w: 18, h: 8 })));
       k.behave = wanderer;
-      k.talk = () => say([['schueler', TEXT2.schueler[Math.floor(Math.random() * TEXT2.schueler.length)]]]);
       walkers.push(k); npcs.push(k);
     }
     // basketball: one kid shoots at each hoop
-    const shooters = [[529, 250], [1094, 264]].map(([x, y], i) => {
-      const k = { id: 'kid' + (kid++), speaker: 'schueler', look: L2.randomLook(r, false), x, y, face: 'up', solid: 9, zw: 30, zh: 36, hoop: [[529, 160], [1094, 174]][i], shootT: r() * 3 };
+    const shooters = [[628, 196, 'left', HOOPS[0].rim], [1000, 152, 'right', HOOPS[1].rim]].map(([x, y, face, rim]) => {
+      const k = { id: 'kid' + (kid++), speaker: 'schueler', look: L2.randomLook(r, false), x, y, face, solid: 9, zw: 30, zh: 36, hoop: [rim, HOOP_Y], shootT: r() * 3 };
       k.talk = () => say([['schueler', 'Psst, ich ziel gerade!']]);
       npcs.push(k);
       return k;
@@ -560,7 +700,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
 
     const sc = {
       id: 'hof', title: 'Schulhof', w: YW, h: YH, bg, props, solids, zones, npcs, surface: 'stone', music: 'hof2', outside: '#4a5a3a',
-      jonah, matthias, friends, boys, kavita, kf, lara, walkers, shooters, vRoofs,
+      jonah, matthias, friends, boys, kavita, kf, lara, rosenbleck, crowd, walkers, shooters,
       groundSolids: solids,
       onEnter() { onYardEnter(this); },
       update(dt, w) { updateYard(this, dt, w); },
@@ -568,16 +708,9 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
         const s = Game.state;
         if (s.ttBall) objs.push({ sort: 9000, draw: ctx => drawTTBall(ctx, s.ttBall) });
         for (const sh of shooters) if (sh.ball) objs.push({ sort: sh.ball.y + 2, draw: ctx => { const p = new Pix(ctx); p.ellipse(Math.round(sh.ball.x), Math.round(sh.ball.y - sh.ball.z), 3, 3, '#d8702a').dot(Math.round(sh.ball.x) - 1, Math.round(sh.ball.y - sh.ball.z) - 1, '#f8a86a'); } });
-        if (!s.ballFetched && s.ballOnRoof) objs.push({ sort: 9500, draw: ctx => drawRoofStuff(ctx) });
+        if (s.ballOnRoof) objs.push({ sort: 9500, draw: ctx => drawRoofStuff(ctx) });
       },
-      drawOver(ctx, w) {
-        const pl = w.player;
-        for (const v of vRoofs) {
-          const under = pl.x > v.x && pl.x < v.x + v.w && pl.y > v.y && pl.y < v.y + v.h + 60;
-          ctx.globalAlpha = under ? 0.35 : 0.92;
-          ctx.drawImage(v.img, v.x, v.y);
-          ctx.globalAlpha = 1;
-        }
+      drawOver(ctx) {
         if (Game.state.rund) L2.drawRundWorld(ctx, Game.state.rund);
         if (Game.state.flyBall) drawTTBall(ctx, Game.state.flyBall);
       },
@@ -595,26 +728,39 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     Z('climb', CLIMB.x - 30, GYM.y + GYM.h - 4, 60, 16, CLIMB.x, GYM.y + GYM.h - 70, () => climbTalk(), { marker: () => st().ballOnRoof && !st().ballFetched && !st().onRoof, when: () => !st().onRoof });
     Z('turnhalle', 10, GYM.y + GYM.h - 4, 110, 16, 60, GYM.y + GYM.h - 60, () => say(TEXT2.turnhalle), { when: () => !st().onRoof });
     Z('tt', TT.x - 40, TT.y0 + 10, 80, 90, TT.x, TT.y0 - 10, () => yardTalk('lukas'), { when: () => !st().onRoof });
-    Z('basket', 500, 150, 60, 30, 529, 110, () => say(TEXT2.basket));
-    Z('basket', 1065, 164, 60, 30, 1094, 124, () => say(TEXT2.basket));
+    for (const h of HOOPS) Z('basket', h.pole - 14, HOOP_Y - 14, 28, 22, h.rim, HOOP_Y - 110, () => say(TEXT2.basket));
     Z('kaefig', 1004, 630, 190, 14, 1098, 600, () => say(TEXT2.kaefig));
     Z('wiese', 210, 300, 130, 190, 270, 280, () => say(TEXT2.wiese));
     Z('niedrig', 1226, 484, 154, 14, 1300, 450, () => say(TEXT2.niedrig));
-    Z('veranda', 1100, 1300, 50, 40, 1126, 1270, () => say(TEXT2.veranda));
+    Z('veranda', Wk.vx0 + 4, Wk.vy0 + 4, Wk.x1 - Wk.vx0 - 8, 30, (Wk.vx0 + Wk.x1) / 2, Wk.vy0 - 30, () => say(TEXT2.veranda));
     Z('zaun', 470, 724, 60, 14, 500, 690, () => say(TEXT2.zaun));
     for (const [dx, dy] of DOORS) Z('eingang', dx - 40, dy - 20, 80, 22, dx, dy - 70, () => entranceTalk(), { marker: () => st().gongDone && !st().ended });
     // things on the roof (only while Leon is up there)
     Z('roofBall', ROOF_BALL.x - 16, ROOF_BALL.y - 12, 32, 24, ROOF_BALL.x, ROOF_BALL.y - GYM.H - 30, () => roofBall(), { when: () => st().onRoof && !st().ballFetched, marker: () => true });
-    Z('roofJunk', 44, 416, 44, 28, 64, 430 - GYM.H - 30, () => say(TEXT2.roofJunk), { when: () => st().onRoof });
+    for (const [id, x, y] of ROOF_ITEMS) Z(id, x - 16, y - 12, 32, 24, x, y - GYM.H - 30, () => say(TEXT2[id]), { when: () => st().onRoof });
     Z('roofEdge', CLIMB.x - 24, GYM.y + GYM.h - 26, 48, 20, CLIMB.x, GYM.y + GYM.h - GYM.H - 50, () => say(TEXT2.roofEdge, c => { if (c === 0) Game.runScript(climbDown()); }), { when: () => st().onRoof, marker: () => st().ballFetched });
     return sc;
   }
 
-  // a kid walking slowly from point to point
+  // a kid walking slowly from point to point (only to places it can reach in a straight line)
+  function pathFree(x0, y0, x1, y1) {
+    const sc = World.scene, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6);
+    for (let i = 1; i <= n; i++) {
+      const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n), b = World.footBox(x, y);
+      if (sc.solids.some(s => boxHits(s, b))) return false;
+    }
+    return true;
+  }
   function wanderer(n, dt) {
     if (n.pause > 0) { n.pause -= dt; return; }
     const [x0, y0, x1, y1] = n.box;
-    n.auto = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0), speed: 34 + Math.random() * 20, done: () => { n.pause = 1 + Math.random() * 4; } };
+    for (let k = 0; k < 12; k++) {
+      const x = x0 + Math.random() * (x1 - x0), y = y0 + Math.random() * (y1 - y0);
+      if (!pathFree(n.x, n.y, x, y)) continue;
+      n.auto = { x, y, speed: 34 + Math.random() * 20, done: () => { n.pause = 1 + Math.random() * 4; } };
+      return;
+    }
+    n.pause = 0.5;
   }
 
   function markerFor(what) {
@@ -622,7 +768,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     if (!s.metUp || s.busy) return false;
     if (what === 'kreis') return !Game.has('kreis');
     if (what === 'rundlauf') return Game.has('kreis') && !Game.has('rundlauf');
-    if (what === 'jonah') return false;
+    if (what === 'kavita') return !Game.has('kavita');
     return false;
   }
 
@@ -640,7 +786,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     yield { say: TEXT2.outside };
     // Jonah and Matthias come running
     jonah.hidden = false; matthias.hidden = false;
-    jonah.x = pl.x - 240; jonah.y = pl.y - 120; matthias.x = pl.x + 240; matthias.y = pl.y - 140;
+    jonah.x = pl.x - 130; jonah.y = pl.y - 330; matthias.x = pl.x + 170; matthias.y = pl.y - 340;
     jonah.auto = { x: pl.x - 34, y: pl.y - 30, speed: 150 };
     matthias.auto = { x: pl.x + 34, y: pl.y - 30, speed: 150 };
     yield { until: () => !jonah.auto && !matthias.auto };
@@ -781,6 +927,13 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     ball(46, 210, '#f4f4f0', '#2a2a30'); ball(170, 392, '#e8e8e8', '#3a3a40');
     p.ellipse(64, 430 - up, 7, 3, '#e25a4c').ellipse(64, 430 - up, 4, 1, '#f08a7a');
     p.rect(128, 168 - up, 12, 5, '#3d8bd0').rect(128, 172 - up, 14, 2, '#f4f4f0');
+    // a Rubik's cube, a note and some little bags of "grass"
+    const [, cx, cy] = ROOF_ITEMS[0], [, nx, ny] = ROOF_ITEMS[1], [, tx, ty] = ROOF_ITEMS[2];
+    p.rect(cx - 4, cy - up - 4, 9, 9, '#1e1e24');
+    const cc = ['#e8402a', '#f4f4f0', '#2a7ad0', '#f2c230', '#3aa84a', '#f08a2a'];
+    for (let i = 0; i < 9; i++) p.rect(cx - 3 + (i % 3) * 3, cy - up - 3 + Math.floor(i / 3) * 3, 2, 2, cc[(i * 5 + 1) % 6]);
+    p.rect(nx - 6, ny - up - 4, 12, 9, '#fdfbf3').rect(nx - 6, ny - up - 4, 12, 1, '#e8e2d0').rect(nx - 4, ny - up - 1, 8, 1, '#3a3a46').rect(nx - 4, ny - up + 2, 5, 1, '#3a3a46');
+    for (const [dx, dy] of [[0, 0], [8, 3], [3, 6]]) p.rect(tx + dx - 3, ty + dy - up - 3, 6, 5, 'rgba(230,240,230,0.75)').rect(tx + dx - 2, ty + dy - up - 1, 4, 2, '#6a9a3a').rect(tx + dx - 3, ty + dy - up - 3, 6, 1, '#c8392f');
     if (!Game.state.ballFetched) {
       const x = ROOF_BALL.x, y = ROOF_BALL.y - up;
       p.rect(x - 2, y - 2, 5, 5, '#cfe04a').dot(x - 1, y - 1, '#f4ffa8').rect(x - 2, y + 2, 5, 1, '#9ab02a');
@@ -825,7 +978,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     pl.face = 'down';
     Sound.whoosh();
     // the ball flies down onto the schoolyard, out of sight
-    yield* flyBall(pl.x, pl.y, 300, 760, GYM.H + 30, 40, 0.9, 0);
+    yield* flyBall(pl.x, pl.y, 300, 676, GYM.H + 30, 40, 0.9, 0);
     s.flyBall = null;
     yield { wait: 0.5 };
     Sound.thud();
@@ -846,8 +999,23 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     sc.solids = sc.groundSolids;
     s.onRoof = false;
     Sound.hop();
+    if (!Game.has('strafe')) yield* strafeScript(sc);
     s.busy = false;
     checkGong();
+  }
+  // Herr Rosenbleck saw everything: after the 6th lesson Leon has to work for Herr Zimmer, the caretaker
+  function* strafeScript(sc) {
+    const pl = World.player, R = sc.rosenbleck;
+    R.hidden = false; R.x = 620; R.y = 640; R.auto = null;
+    yield { wait: 0.3 };
+    World.puff(pl.x, pl.y - 78, 'text', { text: '!', s: 2, vy: -10, life: 1, col: '#ffd23f' });
+    Sound.alarm();
+    L2.walkPath(R, [[300, 662], [250, 600], [pl.x + 38, pl.y + 4]], 140, () => { R.face = 'left'; });
+    yield { until: () => !R.auto };
+    R.face = 'left'; pl.face = 'right';
+    yield { say: TEXT2.strafe };
+    Game.found('strafe');
+    L2.walkPath(R, [[250, 600], [300, 662], [640, 660]], 120, () => { R.hidden = true; });
   }
 
   // ---- Kavita
@@ -876,7 +1044,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
     k.pose = null;
     yield { say: TEXT2.kavitaAfter };
     // Kavita and her friends walk off
-    const away = [[1250, 640], [1222, 660], [1270, 676]];
+    const away = [[640, 1012], [612, 1030], [664, 1046]];
     [k, ...sc.kf].forEach((n, i) => { n.auto = { x: away[i][0], y: away[i][1], speed: 70, face: 'down' }; });
     yield* L2.recover();
     yield { say: TEXT2.recovered };
@@ -894,9 +1062,25 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
       Sound.gong();
       const sc = World.scene, j = sc.jonah;
       // Jonah waits at the left door of the main building
-      j.hidden = false; j.auto = null; j.x = DOORS[0][0] + 26; j.y = DOORS[0][1] - 22; j.face = 'left';
+      j.hidden = false; j.auto = null; j.behave = null; j.x = DOORS[0][0] + 26; j.y = DOORS[0][1] - 22; j.face = 'left';
+      clearYard(sc);
       Game.later(2.2, () => Game.queue(TEXT2.gong));
     });
+  }
+  // after the gong the schoolyard is empty in no time: everybody runs to the doors and is gone
+  function clearYard(sc) {
+    const s = Game.state;
+    s.clearT = 0; s.ttBall = null;
+    const people = [...sc.crowd, ...sc.walkers, ...sc.shooters, ...sc.friends, ...sc.boys, sc.kavita, ...sc.kf, sc.lara, sc.matthias];
+    for (const n of people) {
+      if (n.hidden) continue;
+      n.behave = null; n.pose = null; n.ball = null; n.shootT = 1e9; n.talk = null; n.marker = null;
+      const [dx, dy] = DOORS[n.x < 540 ? 0 : 1], pts = [];
+      if (n.y < 726) pts.push([690 + (Math.random() - 0.5) * 90, 740 + Math.random() * 30]);   // through the gap in the fence
+      pts.push([dx + (Math.random() - 0.5) * 50, dy - 6]);
+      L2.walkPath(n, pts, 190 + Math.random() * 70, () => { n.hidden = true; });
+    }
+    sc.leaving = people;
   }
   function entranceTalk() {
     const s = Game.state;
@@ -922,21 +1106,92 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
       if (sh.ball) {
         const b = sh.ball; b.t += dt;
         const u = Math.min(1, b.t / 0.9);
-        b.x = lerp(sh.x, sh.hoop[0], u); b.y = lerp(sh.y, sh.hoop[1] + 4, u); b.z = lerp(40, 66, u) + Math.sin(Math.PI * u) * 40;
+        b.x = lerp(sh.x, sh.hoop[0], u); b.y = lerp(sh.y, sh.hoop[1] + 2, u); b.z = lerp(40, 58, u) + Math.sin(Math.PI * u) * 44;
         if (b.t > 0.25) sh.pose = null;
-        if (u >= 1) { if (Math.random() < 0.5) w.puff(sh.hoop[0], sh.hoop[1] - 70, 'text', { text: 'KORB!', vy: -10, life: 0.8, col: '#ffd23f' }); sh.ball = null; sh.shootT = 2 + Math.random() * 3; }
+        if (u >= 1) { if (Math.random() < 0.5) w.puff(sh.hoop[0], sh.hoop[1] - 76, 'text', { text: 'KORB!', vy: -10, life: 0.8, col: '#ffd23f' }); sh.ball = null; sh.shootT = 2 + Math.random() * 3; }
       }
     }
     // the ping pong boys play among themselves until Leon joins
-    if (!Game.has('rundlauf') && !s.rund) {
+    if (!Game.has('rundlauf') && !s.rund && !s.gongDone) {
       s.ttT = (s.ttT || 0) + dt;
       const u = (s.ttT % 1.6) / 0.8, dir = u < 1 ? 1 : -1, v = u < 1 ? u : u - 1;
       const a = dir > 0 ? [TT.x, TT.y0 - 14] : [TT.x, TT.y1 + 16], b = dir > 0 ? [TT.x, TT.y1 + 16] : [TT.x, TT.y0 - 14];
       s.ttBall = { x: lerp(a[0], b[0], v) + Math.sin(s.ttT * 3) * 6, y: lerp(a[1], b[1], v), z: 10 + Math.sin(Math.PI * v) * 14 };
     } else s.ttBall = null;
     if (!s.ballFetched && s.flyBall && s.flyBall.z >= GYM.H - 1) s.flyBall.onRoof = true;
+    // after the gong: whoever is out of sight is already inside
+    if (sc.leaving) {
+      s.clearT += dt;
+      for (const n of sc.leaving) {
+        if (n.hidden) continue;
+        const sx = n.x - w.cam.x, sy = n.y - w.cam.y;
+        if (s.clearT > 4.5 || sx < -30 || sx > W + 30 || sy < -10 || sy > H + 70) { n.hidden = true; n.auto = null; }
+      }
+    }
     // jonah marker for the end
     if (s.gongDone && !s.ended && Game.mode === 'play' && Math.hypot(pl.x - DOORS[0][0], pl.y - DOORS[0][1]) < 80) Game.runScript(endScript());
+  }
+
+  // ================================================================== close-ups (board, tally list)
+  function drawTafel(ctx, G) {
+    const o = G.overlay, pop = Math.min(1, o.t * 4), r = rng(2011);
+    ctx.fillStyle = 'rgba(18,12,8,0.6)'; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(W / 2, H / 2); ctx.scale(0.85 + 0.15 * pop, 0.85 + 0.15 * pop); ctx.translate(-W / 2, -H / 2);
+    ctx.globalAlpha = pop;
+    const x = 54, y = 34, w = 540, h = 280;
+    ctx.fillStyle = '#7d868c'; ctx.fillRect(x - 10, y - 10, w + 20, h + 26);
+    ctx.fillStyle = '#2e5a44'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    for (let i = 0; i < 9; i++) ctx.fillRect(x + r() * w, y + r() * h, 60 + r() * 120, 14 + r() * 30);   // wiped smudges
+    ctx.fillStyle = '#9aa3a9'; ctx.fillRect(x - 10, y + h + 6, w + 20, 6);
+    ctx.fillStyle = '#f4f4f0'; ctx.fillRect(x + 60, y + h + 2, 18, 5); ctx.fillStyle = '#e8c44a'; ctx.fillRect(x + 90, y + h + 2, 14, 5);
+    const chalk = '#eef2ee', line = (pts, wdt = 2.2, col = chalk) => G.crayon(ctx, r, col, wdt, pts);
+    // the maths from the last lesson
+    G.text(ctx, 'Mathe:  3x + 7 = 22', x + 24, y + 40, 20, chalk, 'left', 400, FONT_HAND);
+    G.text(ctx, '3x = 15', x + 92, y + 70, 20, chalk, 'left', 400, FONT_HAND);
+    G.text(ctx, 'x = 5', x + 104, y + 100, 20, chalk, 'left', 400, FONT_HAND);
+    line([[x + 100, y + 108], [x + 160, y + 106]], 1.6); line([[x + 100, y + 112], [x + 160, y + 110]], 1.6);
+    G.text(ctx, 'HA: S. 112 Nr. 4 a–c', x + 24, y + 140, 16, '#f2e6a0', 'left', 400, FONT_HAND);
+    G.text(ctx, 'Bayern Meister!!', x + w - 150, y + h - 18, 17, '#f0c0c8', 'left', 400, FONT_HAND);
+    // the cool S
+    const S = (sx, sy, k) => {
+      const P = (a, b) => [sx + a * k, sy + b * k];
+      for (const cx of [0, 1, 2]) { line([P(cx, 1), P(cx, 2.2)]); line([P(cx, 2.9), P(cx, 4.1)]); }
+      line([P(0, 1), P(1, 0), P(2, 1)]); line([P(0, 4.1), P(1, 5.1), P(2, 4.1)]);
+      line([P(0, 2.2), P(1, 2.9)]); line([P(1, 2.2), P(2, 2.9)]);
+      line([P(2, 2.2), P(1.5, 2.55)]); line([P(0, 2.9), P(0.5, 2.55)]);
+    };
+    S(x + 300, y + 28, 22);
+    // and the classic doodle somebody added next to it
+    const dx = x + 420, dy = y + 50;
+    line([[dx, dy + 8], [dx, dy + 74]]); line([[dx + 22, dy + 8], [dx + 22, dy + 74]]);
+    ctx.strokeStyle = chalk; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.85 * pop;
+    ctx.beginPath(); ctx.arc(dx + 11, dy + 8, 11, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(dx + 11, dy); ctx.lineTo(dx + 11, dy + 6); ctx.stroke();
+    ctx.beginPath(); ctx.arc(dx - 3, dy + 84, 12, Math.PI * 1.3, Math.PI * 3.05); ctx.stroke();
+    ctx.beginPath(); ctx.arc(dx + 25, dy + 84, 12, Math.PI * 1.95, Math.PI * 3.7); ctx.stroke();
+    ctx.globalAlpha = pop;
+    ctx.restore();
+    if (o.t > 0.5 && Math.floor(G.t * 2) % 2 === 0) G.text(ctx, 'ENTER: weiter', W - 14, H - 8, 12, '#fff6dc', 'right', 600);
+  }
+  function drawListe(ctx, G) {
+    G.paperSheet(ctx, -0.02, (x, y, w, h) => {
+      for (let ly = y + 68; ly < y + h - 8; ly += 30) { ctx.fillStyle = '#d8e4f2'; ctx.fillRect(x + 12, ly + 30, w - 24, 1); }
+      ctx.fillStyle = '#f0a0a0'; ctx.fillRect(x + 150, y, 1, h);
+      G.text(ctx, 'Hausaufgaben vergessen', x + w / 2, y + 40, 26, '#24408e', 'center', 400, FONT_HAND);
+      const r = rng(77);
+      TEXT2.strichliste.forEach(([name, n], i) => {
+        const ly = y + 92 + i * 30;
+        G.text(ctx, name, x + 24, ly, 20, '#24408e', 'left', 400, FONT_HAND);
+        if (n < 0) { G.text(ctx, '–1', x + 168, ly, 22, '#c8302a', 'left', 400, FONT_HAND); return; }
+        for (let k = 0; k < n; k++) {
+          const g = Math.floor(k / 5), j = k % 5, bx = x + 168 + g * 46 + j * 7;
+          if (j < 4) G.crayon(ctx, r, '#2a2a40', 2, [[bx, ly - 16], [bx + 1, ly + 2]]);
+          else G.crayon(ctx, r, '#2a2a40', 2, [[bx - 32, ly - 12], [bx - 1, ly - 2]]);
+        }
+      });
+    });
   }
 
   // ================================================================== level object
@@ -948,10 +1203,14 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
       this.scenes = Object.assign({ klasse2: buildClassroom(res), hof: buildYard(res) }, L2.buildBuilding(res));
     },
     start() {
-      Game.goto('klasse2', { x: COIN.x - 30, y: COIN.y + 50, face: 'up' }, true);
+      Game.goto('klasse2', { x: COIN.x - 4, y: COIN.y + 48, face: 'up' }, true);
       Game.runScript(introScript());
     },
-    portraits(res) { return { leon: res.leon2P, jonah: res.jonah2P, matthias: res.matthiasP }; },
+    portraits(res) { return { leon: res.leon2P, jonah: res.jonah2P, matthias: res.matthiasP, kavita: res.kavitaP }; },
+    drawOverlay(ctx, G, kind) {
+      if (kind === 'tafel') drawTafel(ctx, G);
+      else if (kind === 'liste') drawListe(ctx, G);
+    },
     lookOf(who) { return L2.LOOKS[who] || null; },
     grades() {
       const s = Game.state, k = s.kneeScore || 0, c = s.caught || 0;
@@ -964,6 +1223,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'kavita'];
         ['Rundlauf', s.rundPlace === 1 ? 'sehr gut (Sieger!)' : s.rundPlace === 2 ? 'gut (Finale)' : 'befriedigend (früh raus)'],
         ['Weitwurf', 'sehr gut (Turnhallendach)'],
         ['Klettern', Game.has('dach') ? 'gut (Ball zurückgeholt)' : '–'],
+        ['Betragen', Game.has('strafe') ? 'mangelhaft (Turnhallendach)' : 'gut'],
         ['Umgang mit der Neuen', Game.has('kavita') ? 'ungenügend (autsch)' : '–'],
       ];
     },

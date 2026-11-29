@@ -7,7 +7,7 @@ const L2 = {};
   const dt = () => World.dtLast || 1 / 60;
 
   // ---------------------------------------------------------------- people
-  // An NPC drawn from a sprite sheet (Jonah, Matthias).
+  // An NPC drawn from a sprite sheet (Jonah, Matthias, Kavita). pose 'kick' uses the 4th frame (Kavita).
   L2.sheetNpc = (sheet, o) => Object.assign({
     face: 'down', solid: 9,
     draw(ctx, n) {
@@ -15,7 +15,8 @@ const L2 = {};
         ctx.fillStyle = 'rgba(30,25,20,0.25)';
         ctx.beginPath(); ctx.ellipse(Math.round(n.x), Math.round(n.y - (n.lift || 0) * (n.shadowUp ? 1 : 0)), 11, 3.5, 0, 0, Math.PI * 2); ctx.fill();
       }
-      sheet.draw(ctx, n.x, n.y - (n.lift || 0), n.face, n.walkT || 0, n.moving, n.dip || 0);
+      if (n.pose === 'kick' && sheet.img.width >= sheet.fw * 4) sheet.drawFrame(ctx, n.x, n.y, 3, n.face === 'left');
+      else sheet.draw(ctx, n.x, n.y - (n.lift || 0), n.face, n.walkT || 0, n.moving, n.dip || 0);
     },
   }, o);
 
@@ -204,7 +205,7 @@ const L2 = {};
 
   // ---------------------------------------------------------------- Tischrennen
   // The race tables slide along the lane in front of the board, from the door wall to the window wall.
-  L2.RACE = { y0: 166, y1: 462, lanes: [128, 188] };
+  L2.RACE = { y0: 166, y1: 462, lanes: [150, 205] };
   // One heat: racers = [{ table, who: 'leon' | npc }]; Leon pushes with alternating ◀ ▶, NPCs on their own.
   // stopAt: the heat ends early when the first table passes this y (the teacher comes in).
   L2.raceHeat = function* (racers, stopAt) {
@@ -235,7 +236,7 @@ const L2 = {};
         tb.target = Math.min(tb.target, R.y1);
         tb.y += (tb.target - tb.y) * Math.min(1, d * 22);
         tb.kick = Math.max(0, (tb.kick || 0) - d);
-        if (Math.random() < d * 8 && tb.kick > 0) World.puff(tb.x + (Math.random() - 0.5) * 40, tb.y + 64, 'dust', { vy: 6, life: 0.4 });
+        if (Math.random() < d * 8 && tb.kick > 0) World.puff(tb.x + (Math.random() - 0.5) * 30, tb.y + 48, 'dust', { vy: 6, life: 0.4 });
       }
       r.hint = Math.max(0, r.hint - d);
       // the riders stand on their tables
@@ -331,24 +332,48 @@ const L2 = {};
     const st = Game.state, pl = World.player;
     const g = st.rund = { players, out: [], final: null, score: {}, ball: null, ring: null, msg: '', rally: 0, fast: false };
     const spot = side => side === 'N' ? [tb.x, tb.y0 - 16] : [tb.x, tb.y1 + 18];
-    const qSpot = (side, i) => side === 'N' ? [tb.x - 22 - i * 15, tb.y0 - 26 - i * 9] : [tb.x + 22 + i * 15, tb.y1 + 30 + i * 9];
+    // the queues wait where the runners arrive: north queue to the right, south queue to the left
+    const qSpot = (side, i) => side === 'N' ? [tb.x + 22 + i * 15, tb.y0 - 26 - i * 9] : [tb.x - 22 - i * 15, tb.y1 + 30 + i * 9];
     const q = { N: [], S: [] };
     players.forEach((pp, i) => q[i % 2 ? 'S' : 'N'].push(pp));
+    // nobody ever walks through the table: paths go round its corners
+    const C = { NW: [tb.x - 54, tb.y0 - 16], SW: [tb.x - 54, tb.y1 + 24], SE: [tb.x + 54, tb.y1 + 24], NE: [tb.x + 54, tb.y0 - 16] };
+    const box = { x0: tb.x - 46, x1: tb.x + 46, y0: tb.y0 - 9, y1: tb.y1 + 14 };
+    const hits = (ax, ay, bx, by) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+      for (let i = 0; i <= n; i++) { const x = lerp(ax, bx, i / n), y = lerp(ay, by, i / n); if (x > box.x0 && x < box.x1 && y > box.y0 && y < box.y1) return true; }
+      return false;
+    };
+    // dir 1: counter-clockwise (north → west → south → east), -1: clockwise
+    const routeDir = (x0, y0, x, y, dir) => {
+      const order = dir > 0 ? ['NW', 'SW', 'SE', 'NE'] : ['NE', 'SE', 'SW', 'NW'];
+      const first = dir > 0 ? (y0 < box.y0 ? 'NW' : y0 > box.y1 ? 'SE' : x0 < tb.x ? 'SW' : 'NE')
+        : (y0 < box.y0 ? 'NE' : y0 > box.y1 ? 'SW' : x0 > tb.x ? 'SE' : 'NW');
+      const pts = [];
+      let k = order.indexOf(first), px = x0, py = y0;
+      for (let g = 0; g < 4 && hits(px, py, x, y); g++, k++) { const c = C[order[k % 4]]; pts.push(c); [px, py] = c; }
+      pts.push([x, y]);
+      return pts;
+    };
+    const pathLen = (x0, y0, pts) => pts.reduce(([L, ax, ay], [bx, by]) => [L + Math.hypot(bx - ax, by - ay), bx, by], [0, x0, y0])[0];
+    const route = (n, x, y) => {
+      const a = routeDir(n.x, n.y, x, y, 1), b = routeDir(n.x, n.y, x, y, -1);
+      return pathLen(n.x, n.y, a) <= pathLen(n.x, n.y, b) ? a : b;
+    };
     const place = () => {
       for (const side of ['N', 'S']) q[side].forEach((pp, i) => {
         if (pp.running) return;
         const [x, y] = i === 0 ? spot(side) : qSpot(side, i - 1);
-        const n = pp.n;
-        if (Math.hypot(n.x - x, n.y - y) > 2) n.auto = { x, y, speed: 120, ghost: n === pl, face: side === 'N' ? 'down' : 'up' };
-        else n.face = side === 'N' ? 'down' : 'up';
+        const n = pp.n, face = side === 'N' ? 'down' : 'up';
+        if (Math.hypot(n.x - x, n.y - y) > 2) L2.walkPath(n, route(n, x, y), 120, null, face);
+        else n.face = face;
       });
     };
-    // run around the table to the back of the other queue
+    // after the hit: run round the table counter-clockwise to the back of the other queue
     const runOver = (pp, from) => {
-      const to = from === 'N' ? 'S' : 'N', side = Math.random() < 0.5 ? -1 : 1;
+      const to = from === 'N' ? 'S' : 'N';
       pp.running = true;
-      const mid = (tb.y0 + tb.y1) / 2;
-      L2.walkPath(pp.n, [[tb.x + side * 42, mid]], 150, () => { pp.running = false; place(); });
+      L2.walkPath(pp.n, from === 'N' ? [C.NW, C.SW] : [C.SE, C.NE], 150, () => { pp.running = false; place(); });
       q[to].push(pp);
     };
     const flightTime = () => Math.max(0.5, 0.95 - g.rally * 0.025) * (g.fast ? 0.45 : 1);
@@ -410,7 +435,8 @@ const L2 = {};
           g.msg = `${NAMES[receiver.id] || 'Leon'}: „${line}“`;
           receiver.running = true;
           const k = g.out.length - 1;
-          L2.walkPath(receiver.n, [[tb.x - 70 - (k % 2) * 18, tb.y0 + 10 + Math.floor(k / 2) * 22]], 120, () => { receiver.n.face = 'right'; }, 'right');
+          const [ox, oy] = [tb.x - 86 - (k % 2) * 18, tb.y0 + 14 + Math.floor(k / 2) * 24];
+          L2.walkPath(receiver.n, route(receiver.n, ox, oy), 120, () => { receiver.n.face = 'right'; }, 'right');
           if (receiver.n === pl) { g.leonOut = true; g.fast = true; yield { wait: 0.8 }; yield { say: TEXT2.leonOut }; }
           server = to;
           place();

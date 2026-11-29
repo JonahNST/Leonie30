@@ -21,8 +21,11 @@ Auf Handy und Tablet erscheinen Touch-Tasten.
 
 1. **Grundschule Radenberg (2007):** Klassenzimmer und Schulhof.
 2. **Gymnasium Wülfrath (2011):** Streitschlichter-Dienst im Klassenzimmer (Münz Münz, Tischrennen),
-   Flucht vor den Lehrern durch die 2. Etage, das Treppenhaus, die 1. Etage und die Aula,
-   dann der Schulhof (Kniewippen im Kreis, Rundlauf, Wurf aufs Turnhallendach, Kavita).
+   Flucht vor den Lehrern durch die 2. Etage, das Treppenhaus (mit Zwischenpodesten), die 1. Etage und die Aula,
+   dann der Schulhof (Kniewippen im Kreis, Rundlauf, Wurf aufs Turnhallendach, Strafe bei Herrn Rosenbleck, Kavita).
+3. Noch geheim.
+
+Es gibt insgesamt drei Level.
 
 ## Was du anpassen kannst
 
@@ -30,6 +33,8 @@ Auf Handy und Tablet erscheinen Touch-Tasten.
   - Level 1: `TEXT`. Die Dialoge zwischen Jonah und Leon sind mit `[Platzhalter]` markiert.
   - Level 2: `TEXT2`. Noch offen ist das Gespräch am Eingang (`TEXT2.jonahEnd`, `[Platzhalter]`).
     Die Lehrerin im Klassenzimmer sagt nur `.....` (`TEXT2.teacherSays`).
+    Die Strichliste auf dem Lehrerpult: `TEXT2.strichliste` (Name und Anzahl Striche).
+    Was Herr Rosenbleck nach dem Klettern sagt: `TEXT2.strafe`.
     Der Bericht von Jonah und Matthias auf dem Schulhof (`TEXT2.meetUp2`) ist ein Entwurf.
   - Spieldauer auf der Startseite: `GIFT.playtime` (zurzeit ein Platzhalter).
   - Level-Liste für die Auswahl: `LEVELS`. Namen der Figuren: `NAMES`.
@@ -42,7 +47,7 @@ Auf Handy und Tablet erscheinen Touch-Tasten.
 
 Die Vorlagen liegen außerhalb dieses Repos im Ordner darüber:
 
-- Figuren: `Figuren/Level 1` (Leon und Jonah, Grundschule) und `Figuren/Level 2` (Leon, Jonah, Matthias).
+- Figuren: `Figuren/Level 1` (Leon und Jonah, Grundschule) und `Figuren/Level 2` (Leon, Jonah, Matthias, Kavita).
   Daraus sind die Sprites und Porträts in `assets/` entstanden.
 - Grundrisse: `Grundrisse/Level 1` (Klassenzimmer, Schulhof) und `Grundrisse/Level 2`
   (Klassenzimmer, 2. Etage, 1. Etage, Erdgeschoss, Schulhof).
@@ -55,7 +60,7 @@ Fotos von Schulen und Klassen dienen nur als Vorlage und kommen nicht ins Spiel.
 | --- | --- |
 | `js/gfx.js` | Pixel-Zeichenhilfen, Schrift, Tastatur und Touch |
 | `js/audio.js` | Musik und Soundeffekte (alles synthetisch) |
-| `js/chars.js` | Sprite-Figuren (Leon, Jonah, Matthias), gezeichnete Kinder und Lehrer |
+| `js/chars.js` | Sprite-Figuren (Leon, Jonah, Matthias, Kavita), gezeichnete Kinder und Lehrer |
 | `js/props.js` | Möbel, Bäume, Tore, Rutsche, Zaun, Mauer usw. |
 | `js/world.js` | Kamera, Kollisionen, Bewegung, Zeichnen der Szene |
 | `js/level1.js` | Level 1: Karten nach den Grundrissen, Kinder, Fußball, Fangen, Lied |
@@ -63,4 +68,4 @@ Fotos von Schulen und Klassen dienen nur als Vorlage und kommen nicht ins Spiel.
 | `js/level2_flucht.js` | Level 2: Etagen, Treppenhaus, Aula, Lehrer mit Taschenlampen |
 | `js/level2.js` | Level 2: Klassenzimmer, Schulhof und Ablauf |
 | `js/main.js` | Startseite, Level-Auswahl, Dialoge, Erinnerungen, Zeugnis |
-| `assets/` | Leon, Jonah und Matthias als Sprites, Porträts und Titelbild |
+| `assets/` | Leon, Jonah, Matthias und Kavita als Sprites, Porträts und Titelbild |

@@ -8,6 +8,8 @@
 (() => {
   const BW = 1280, BH = 1300;
   const WALL_TOP = '#3d3944', WALL_EDGE = '#5d5866', FACE = '#d8d0bc', FACE_D = '#c2b9a3';
+  // difficulty: the torch cones are longer and wider than the values given per teacher
+  const CONE_RANGE = 1.28, CONE_WIDTH = 1.22;
 
   // ---------------------------------------------------------------- teachers
   L2.LOOKS = {
@@ -23,6 +25,7 @@
     const t = L2.teacherNpc(id, L2.LOOKS[id], Object.assign({
       path, speed: 52, range: 130, half: 0.42, loop: false, noLabel: true, start: 0,
     }, o));
+    t.range *= CONE_RANGE; t.half *= CONE_WIDTH; t.speed *= 1.08;
     t.reset = () => {
       const [x, y] = t.path[t.start], last = t.start === t.path.length - 1;
       const i = t.loop ? (t.start + 1) % t.path.length : last ? t.start - 1 : t.start + 1;
@@ -307,7 +310,7 @@
       pl.alpha = st.hiding ? 0.55 : undefined;
       if (Game.mode !== 'play') return;
       for (const t of sc.teachers) {
-        if (sees(t, sc, pl)) t.alert += dt * 5; else t.alert = Math.max(0, t.alert - dt * 2);
+        if (sees(t, sc, pl)) t.alert += dt * 6; else t.alert = Math.max(0, t.alert - dt * 1.6);
         if (t.alert >= 1) { Game.runScript(caughtScript(sc, t)); return; }
       }
       for (const ex of sc.exits) {
@@ -406,7 +409,7 @@
     const sc = stealthScene({
       id: 'etage2', title: '2. Etage', bg, props, solids, opaque, hides, zones, teachers: [t1, t2],
       exits: [
-        { x: 240, y: 214, w: 26, h: 74, key: 'left', go: goTo('treppe', { x: 224, y: 118, face: 'left' }) },
+        { x: 240, y: 214, w: 26, h: 74, key: 'left', go: goTo('treppe', { x: 80, y: 108, face: 'down' }) },
         { x: 765, y: 1120, w: 240, h: 60, go: goTo('etage1', { x: 1150, y: 872, face: 'up' }) },
       ],
       enter() {
@@ -441,50 +444,99 @@
   };
 
   // ================================================================ TREPPENHAUS
-  // The narrow stairwell, drawn "unrolled": landings for the 2. Etage, the 1. Etage and the ground floor,
-  // flights of stairs in between. Herr Sonnenschein walks up and down.
+  // The narrow stairwell with half landings ("Podest"): from every floor a flight goes down to the half landing,
+  // turns round, and the next flight goes on down in the opposite direction to the floor below.
+  // Drawn unrolled from left to right: 2. Etage → flight A ↓ → Podest → flight B ↑ → 1. Etage → flight C ↓ → Podest →
+  // flight D ↑ → Erdgeschoss. Solid walls between the flights; Herr Sonnenschein walks the whole way up and down.
+  const TR = {
+    w: 458, h: 566, face: 40, top: 86, fl: 176, pod: 436, bot: 526,
+    A: [40, 120], B: [134, 214], C: [244, 324], D: [338, 418],
+    doors: { '2': 62, '1': 160, 'E': 360 },
+  };
+  // depth: 0 = 2. Etage, 1 = 1. Etage, 2 = Erdgeschoss (the deeper, the darker)
+  const depthCol = (base, d) => shade(base, -0.17 * d);
+  function flight(p, x0, x1, y0, y1, dTop, dBot) {
+    const step = 12, n = Math.floor((y1 - y0) / step), south = dBot > dTop;
+    for (let i = 0; i < n; i++) {
+      const y = y0 + i * step, c = depthCol('#d6cebc', lerp(dTop, dBot, (i + 0.5) / n));
+      p.rect(x0, y, x1 - x0, step, c);
+      if (south) p.rect(x0, y + step - 4, x1 - x0, 1, shade(c, 0.16)).rect(x0, y + step - 3, x1 - x0, 3, shade(c, -0.3));   // nosing + riser
+      else p.rect(x0, y, x1 - x0, 1, shade(c, -0.35)).rect(x0, y + 1, x1 - x0, 1, shade(c, 0.14));                        // edge of the step below
+    }
+    // handrail on the outer side, arrow showing the way down
+    const ax = (x0 + x1) / 2, ay = (y0 + y1) / 2;
+    for (let k = -1; k <= 1; k++) {
+      const yy = ay + k * 60;
+      if (south) p.rect(ax - 1, yy - 8, 3, 10, 'rgba(255,255,255,0.25)').rect(ax - 4, yy + 2, 9, 2, 'rgba(255,255,255,0.25)').rect(ax - 2, yy + 4, 5, 2, 'rgba(255,255,255,0.25)');
+      else p.rect(ax - 1, yy - 2, 3, 10, 'rgba(255,255,255,0.25)').rect(ax - 4, yy - 4, 9, 2, 'rgba(255,255,255,0.25)').rect(ax - 2, yy - 6, 5, 2, 'rgba(255,255,255,0.25)');
+    }
+  }
   function buildTreppe() {
-    const TW = 300, TH = 1200, X0 = 60, X1 = 240;
-    const landings = [[40, 170], [320, 400], [550, 680], [830, 910], [1060, 1180]];
-    const flights = [[170, 320], [400, 550], [680, 830], [910, 1060]];
+    const { w: TW, h: TH, A, B, C, D } = TR;
+    const walls = [
+      { x: 0, y: 0, w: A[0], h: TH }, { x: D[1], y: 0, w: TW - D[1], h: TH }, { x: 0, y: 0, w: TW, h: TR.top },
+      { x: A[1], y: TR.top, w: B[0] - A[1], h: TR.pod - TR.top },        // between A and B (and the 2. / 1. Etage)
+      { x: B[1], y: TR.fl, w: C[0] - B[1], h: TR.bot - TR.fl },          // between B and C (and the two half landings)
+      { x: C[1], y: TR.top, w: D[0] - C[1], h: TR.pod - TR.top },        // between C and D (and the 1. Etage / Erdgeschoss)
+    ];
+    // the outer wall at the bottom has two niches (radiators) to hide in
+    const niches = [{ x: 46, w: 40 }, { x: 250, w: 40 }];
+    const bottom = [{ x: 0, y: 556, w: TW, h: 10 }, { x: 0, y: TR.bot, w: 46, h: 30 }, { x: 86, y: TR.bot, w: 164, h: 30 }, { x: 290, y: TR.bot, w: TW - 290, h: 30 }];
     const bg = sprite(TW, TH, p => {
       p.rect(0, 0, TW, TH, '#2a2730');
-      for (const [y0, y1] of landings) floorTiles(p, X0, y0, X1 - X0, y1 - y0, y0, '#b2ada2');
-      for (const [y0, y1] of flights) stairsDown(p, X0, y0, X1 - X0, y1 - y0, '#d0c8b6', false);
-      // walls left and right with handrails along the flights
-      p.rect(0, 0, X0, TH, WALL_TOP).rect(X0 - 4, 0, 4, TH, WALL_EDGE);
-      p.rect(X1, 0, TW - X1, TH, WALL_TOP).rect(X1, 0, 4, TH, WALL_EDGE);
-      for (const [y0, y1] of flights) { p.rect(X0, y0, 3, y1 - y0, '#c8392f'); p.rect(X1 - 3, y0, 3, y1 - y0, '#c8392f'); }
-      p.rect(X0, 0, X1 - X0, 40, WALL_TOP);
-      p.rect(X0, 30, X1 - X0, 10, FACE).rect(X0, 38, X1 - X0, 2, '#6e655a');
-      // doors on the right wall: 2. Etage, 1. Etage, Aula
-      for (const [y, label] of [[78, '2'], [588, '1'], [1098, 'E']]) {
-        p.rect(X1 - 2, y, 8, 66, '#1c1a20').rect(X1 + 6, y, 3, 66, '#9a6a3a');
-        p.rect(X1 + 10, y - 14, 30, 12, '#2e9a4a').text(label === 'E' ? 'EG' : label + '.OG', X1 + 12, y - 11, '#ffffff');
+      // floors: the three landings and the two half landings
+      floorTiles(p, A[0], TR.top, A[1] - A[0], TR.fl - TR.top, 3, depthCol('#b8b2a6', 0));
+      floorTiles(p, B[0], TR.top, C[1] - B[0], TR.fl - TR.top, 5, depthCol('#b8b2a6', 1));
+      floorTiles(p, D[0], TR.top, D[1] - D[0], TR.fl - TR.top, 7, depthCol('#b8b2a6', 2));
+      floorTiles(p, A[0], TR.pod, B[1] - A[0], TR.bot - TR.pod, 9, depthCol('#b8b2a6', 0.5));
+      floorTiles(p, C[0], TR.pod, D[1] - C[0], TR.bot - TR.pod, 11, depthCol('#b8b2a6', 1.5));
+      for (const n of niches) floorTiles(p, n.x, TR.bot, n.w, 30, n.x, depthCol('#b8b2a6', n.x < 200 ? 0.5 : 1.5));
+      // the four flights
+      flight(p, A[0], A[1], TR.fl, TR.pod, 0, 0.5);
+      flight(p, B[0], B[1], TR.fl, TR.pod, 1, 0.5);
+      flight(p, C[0], C[1], TR.fl, TR.pod, 1, 1.5);
+      flight(p, D[0], D[1], TR.fl, TR.pod, 2, 1.5);
+      // walls (tops) and the wall face with the doors at the top
+      for (const wl of [...walls, ...bottom]) {
+        p.rect(wl.x, wl.y, wl.w, wl.h, WALL_TOP).rect(wl.x, wl.y, wl.w, 2, WALL_EDGE);
+        if (wl.x > 0) p.rect(wl.x, wl.y, 2, wl.h, WALL_EDGE);
+        if (wl.x + wl.w < TW) p.rect(wl.x + wl.w - 2, wl.y, 2, wl.h, WALL_EDGE);
       }
-      // niches in the left wall (radiators) – good hiding spots
-      for (const y of [340, 600, 850]) {
-        p.rect(X0 - 34, y, 34, 50, '#24212a').rect(X0 - 30, y + 14, 26, 24, '#c9c4b8');
-        for (let x = X0 - 28; x < X0 - 6; x += 4) p.rect(x, y + 16, 2, 20, '#a8a296');
+      // red handrails along the walls between the flights
+      for (const x of [A[1] - 3, B[0], C[1] - 3, D[0]]) p.rect(x, TR.fl, 3, TR.pod - TR.fl, '#c8392f');
+      p.rect(B[1] - 3, TR.fl, 3, TR.pod - TR.fl, '#c8392f').rect(C[0], TR.fl, 3, TR.pod - TR.fl, '#c8392f');
+      const fy = TR.face;
+      p.rect(A[0], fy, D[1] - A[0], TR.top - fy, FACE).rect(A[0], fy, D[1] - A[0], 3, shade(FACE, 0.18)).rect(A[0], TR.top - 5, D[1] - A[0], 5, '#6e655a');
+      p.rect(A[1], fy, B[0] - A[1], TR.top - fy, FACE_D).rect(C[1], fy, D[0] - C[1], TR.top - fy, FACE_D);
+      for (const [k, dx] of Object.entries(TR.doors)) {
+        frontDoor(p, dx, fy, TR.top - fy, { w: 36, col: '#9a6a3a' });
+        p.rect(dx + 2, fy - 12, 32, 10, '#2e9a4a').text(k === 'E' ? 'EG' : k + '.OG', dx + (k === 'E' ? 12 : 6), fy - 10, '#ffffff');
       }
-      // windows on the left wall
-      for (const y of [80, 1100]) p.rect(X0 - 8, y, 6, 50, '#7aa8c8').rect(X0 - 7, y + 2, 2, 46, '#b8d8ec');
-      p.text('2. ETAGE', X0 + 6, 48, '#7a6a5a').text('1. ETAGE', X0 + 6, 560, '#7a6a5a').text('ERDGESCHOSS', X0 + 6, 1070, '#7a6a5a');
+      // small windows between the doors
+      for (const wx of [104, 212, 290, 404]) p.rect(wx - 8, fy + 10, 16, 22, '#7aa8c8').rect(wx - 6, fy + 12, 4, 18, '#b8d8ec');
+      // radiators in the niches
+      for (const n of niches) { p.rect(n.x + 4, 548, n.w - 8, 8, '#c9c4b8'); for (let x = n.x + 6; x < n.x + n.w - 6; x += 4) p.rect(x, 549, 2, 6, '#a8a296'); }
+      p.text('2. ETAGE', A[0] + 6, TR.fl - 12, '#7a6a5a').text('1. ETAGE', B[0] + 50, TR.fl - 12, '#6a5a4a').text('ERDGESCHOSS', D[0] + 6, TR.fl - 12, '#5a4a3a');
+      p.text('PODEST', A[0] + 60, TR.bot - 12, '#6a5a4a').text('PODEST', C[0] + 60, TR.bot - 12, '#5a4a3a');
     });
-    // the left wall has a niche (34 px deep) at every hiding spot
-    const solids = [
-      { x: 0, y: 0, w: X0, h: 340 }, { x: 0, y: 390, w: X0, h: 210 }, { x: 0, y: 650, w: X0, h: 200 }, { x: 0, y: 900, w: X0, h: TH - 900 }, { x: 0, y: 0, w: X0 - 34, h: TH },
-      { x: X1, y: 0, w: TW - X1, h: TH }, { x: X0, y: 0, w: X1 - X0, h: 40 }, { x: X0, y: TH - 20, w: X1 - X0, h: 20 },
-    ];
+    const solids = [...walls, ...bottom].map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h }));
     const opaque = solids.map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h }));
-    const hides = [{ x: X0 - 34, y: 342, w: 40, h: 48 }, { x: X0 - 34, y: 602, w: 40, h: 48 }, { x: X0 - 34, y: 852, w: 40, h: 48 }];
-    const t = teacher('sonnenschein', [[150, 105, 2.2], [150, 360, 0.3], [150, 615, 1.4], [150, 870, 0.3], [150, 1120, 2.2]], { start: 1, speed: 42, range: 118, half: 0.46 });
+    const props = [];
+    // a big plant on the 1. Etage landing, with a hiding place behind it
+    props.push(prop(bigPlant(12), 218, 70, 108)); solids.push({ cx: 233, cy: 105, r: 9 }); opaque.push({ x: 224, y: 96, w: 18, h: 10 });
+    const hides = [{ x: 46, y: TR.bot - 2, w: 40, h: 32 }, { x: 250, y: TR.bot - 2, w: 40, h: 32 }, { x: 244, y: 88, w: 34, h: 26 }];
+    const t = teacher('sonnenschein', [
+      [80, 474, 1.6, -Math.PI / 2], [174, 482, 0.2], [174, 150, 0.2], [229, 150, 1.4, -Math.PI / 2], [284, 150, 0.2],
+      [284, 482, 0.2], [378, 482, 0.2], [378, 140, 1.8, -Math.PI / 2],
+    ], { start: 4, speed: 41, range: 118, half: 0.45 });
+    const door = (k, go) => ({ x: TR.doors[k], y: TR.top, w: 36, h: 14, key: 'up', go });
     const sc = stealthScene({
-      id: 'treppe', title: 'Treppenhaus', w: TW, h: TH, bg, solids, opaque, hides, teachers: [t],
+      id: 'treppe', title: 'Treppenhaus', w: TW, h: TH, bg, props, solids, opaque, hides, teachers: [t], dark: 'rgba(8,10,30,0.5)',
+      lights: [{ x: A[0], y: TR.top, w: D[1] - A[0], h: 70, a: 0.3 }],
       exits: [
-        { x: X1 - 22, y: 78, w: 30, h: 66, key: 'right', go: goTo('etage2', { x: 276, y: 252, face: 'right' }) },
-        { x: X1 - 22, y: 588, w: 30, h: 66, key: 'right', go: goTo('etage1', { x: 276, y: 252, face: 'right' }) },
-        { x: X1 - 22, y: 1098, w: 30, h: 66, key: 'right', go: () => { Game.state.route = 'treppe'; goTo('aula', { x: 280, y: 276, face: 'right' })(); } },
+        door('2', goTo('etage2', { x: 276, y: 252, face: 'right' })),
+        door('1', goTo('etage1', { x: 276, y: 252, face: 'right' })),
+        door('E', () => { Game.state.route = 'treppe'; goTo('aula', { x: AULA.stairDoor.x + 22, y: AULA.stairDoor.y + 34, face: 'right' })(); }),
       ],
       enter() {
         sc.active = true;
@@ -499,8 +551,8 @@
     const blocks = [
       { x: 10, y: 0, w: 245, h: 370, sideDoors: [{ x: 255, y: 214, h: 74, open: true }] },
       { x: 255, y: 0, w: 625, h: 200, face: true, glass: true },
-      { x: 880, y: 0, w: 400, h: 205, face: true, doors: [{ x: 960, label: '1.06' }, { x: 1170, label: '1.07' }], items: [{ k: 'board', x: 1030 }, { k: 'ext', x: 1120 }] },
-      { x: 1085, y: 205, w: 195, h: 605, sideDoors: [{ x: 1085, y: 300, h: 48, left: true, label: '1.08' }, { x: 1085, y: 640, h: 48, left: true, label: '1.09' }] },
+      { x: 880, y: 0, w: 400, h: 205, face: true, doors: [{ x: 960, label: '1.06' }], items: [{ k: 'board', x: 1030 }, { k: 'ext', x: 1120 }, { k: 'poster', x: 1180, col: '#e9a23b' }] },
+      { x: 1085, y: 205, w: 195, h: 605, sideDoors: [{ x: 1085, y: 236, h: 48, left: true, label: '1.07' }, { x: 1085, y: 640, h: 48, left: true, label: '1.08' }] },
     ];
     const V = { x: 215, y: 290, w: 665, h: 630 };
     const bg = sprite(BW, BH, p => {
@@ -545,14 +597,15 @@
     const Z = (id, x, y, w, h, hx, hy, use) => zones.push({ id, x, y, w, h, hx, hy, use });
     Z('loch', 1068, 450, 20, 50, 1076, 430, () => say(TEXT2.loch));
     Z('glas', 260, 196, 610, 14, 600, 150, () => say(TEXT2.glaskasten));
-    for (const dx of [960, 1170]) Z('locked', dx, 200, 34, 14, dx + 17, 155, () => say(TEXT2.locked));
+    Z('locked', 960, 200, 34, 14, 977, 155, () => say(TEXT2.locked));
+    for (const dy of [236, 640]) Z('locked', 1070, dy, 16, 48, 1076, dy - 20, () => say(TEXT2.locked));
     // she walks the right corridor and shines down the stairs at its end
     const t = teacher('lieberrich', [[972, 330, 1.2], [972, 878, 2.6, Math.PI / 2]], { start: 0, speed: 54, range: 128 });
     const sc = stealthScene({
       id: 'etage1', title: '1. Etage', bg, props, solids, opaque, hides, zones, teachers: [t],
       exits: [
-        { x: 240, y: 214, w: 26, h: 74, key: 'left', go: goTo('treppe', { x: 224, y: 622, face: 'left' }) },
-        { x: 765, y: 1012, w: 245, h: 40, go: () => { Game.state.route = 'gross'; goTo('aula', { x: 1172, y: 1000, face: 'up' })(); } },
+        { x: 240, y: 214, w: 26, h: 74, key: 'left', go: goTo('treppe', { x: 178, y: 108, face: 'down' }) },
+        { x: 765, y: 1012, w: 245, h: 40, go: () => { Game.state.route = 'gross'; goTo('aula', { x: AULA.arrive.x, y: AULA.arrive.y, face: 'up' })(); } },
       ],
       enter() {
         sc.active = true;
@@ -563,63 +616,68 @@
   }
 
   // ================================================================ AULA (Erdgeschoss)
+  // A roughly square hall: glass doors to the schoolyard in the north, the stairwell in the top left corner,
+  // tiered benches on the left and in front of the stage at the bottom, the big stairs arrive bottom right.
+  const AULA = { w: 1000, h: 860, top: 110, stairDoor: { x: 196, y: 196 }, arrive: { x: 880, y: 694 }, doors: [300, 800] };
   function buildAula() {
-    const stair = { x: 10, y: 0, w: 245, h: 370, sideDoors: [{ x: 255, y: 240, h: 74, open: true }] };
-    const bg = sprite(BW, BH, p => {
-      p.rect(0, 0, BW, BH, '#2a2730');
+    const AW = AULA.w, AH = AULA.h, G = AULA.top, [D1, D2] = AULA.doors;
+    const stair = { x: 8, y: 0, w: 188, h: 300, sideDoors: [{ x: 196, y: AULA.stairDoor.y, h: 74, open: true }] };
+    const bg = sprite(AW, AH, p => {
+      p.rect(0, 0, AW, AH, '#2a2730');
       // dark slate tiles of the Aula
       const r = rng(55);
-      for (let y = 120; y < BH; y += 20) for (let x = 0; x < BW; x += 20) p.rect(x, y, 19, 19, ['#4a4852', '#45434d', '#4e4c56'][Math.floor(r() * 3)]);
-      // glass doors along the north side (to the schoolyard)
-      p.rect(255, 0, 1025, 120, '#6a7a88');
-      for (let x = 262; x < 1270; x += 46) {
-        p.rect(x, 8, 42, 104, '#9cc4d8').rect(x + 3, 12, 8, 96, 'rgba(255,255,255,0.4)').rect(x, 58, 42, 3, '#d8d8d8');
+      for (let y = G; y < AH; y += 20) for (let x = 0; x < AW; x += 20) p.rect(x, y, 19, 19, ['#4a4852', '#45434d', '#4e4c56'][Math.floor(r() * 3)]);
+      // glass front along the north side (to the schoolyard)
+      p.rect(196, 0, AW - 196, G, '#6a7a88');
+      for (let x = 202; x < AW - 40; x += 46) p.rect(x, 8, 42, G - 16, '#9cc4d8').rect(x + 3, 12, 8, G - 24, 'rgba(255,255,255,0.4)').rect(x, 54, 42, 3, '#d8d8d8');
+      for (const dx of AULA.doors) {
+        p.rect(dx - 4, 4, 78, G - 4, '#f4f4f0').rect(dx + 2, 10, 32, G - 14, '#cfeaf6').rect(dx + 36, 10, 32, G - 14, '#cfeaf6').rect(dx + 31, 56, 8, 3, '#7a7a80');
+        p.rect(dx + 6, 12, 6, G - 18, 'rgba(255,255,255,0.6)').rect(dx + 40, 12, 6, G - 18, 'rgba(255,255,255,0.6)');
+        p.rect(dx + 4, 66, 62, 13, '#2e9a4a').rect(dx + 6, 68, 9, 9, '#ffffff').text('AUSGANG', dx + 18, 70, '#ffffff');
+        p.rect(dx - 2, G, 74, 16, '#5a4a3a').rect(dx, G + 2, 70, 12, '#6e5a46');
       }
-      for (const dx of [360, 1050]) {
-        p.rect(dx - 4, 4, 78, 116, '#f4f4f0').rect(dx + 2, 10, 32, 106, '#cfeaf6').rect(dx + 36, 10, 32, 106, '#cfeaf6').rect(dx + 31, 60, 8, 3, '#7a7a80');
-        p.rect(dx + 6, 12, 6, 100, 'rgba(255,255,255,0.6)').rect(dx + 40, 12, 6, 100, 'rgba(255,255,255,0.6)');
-        p.rect(dx + 4, 70, 62, 13, '#2e9a4a').rect(dx + 6, 72, 9, 9, '#ffffff').text('AUSGANG', dx + 18, 74, '#ffffff');
-        p.rect(dx - 2, 120, 74, 16, '#5a4a3a').rect(dx, 122, 70, 12, '#6e5a46');
-      }
-      p.rect(255, 112, 1025, 8, '#3a3844');
+      p.rect(196, G - 8, AW - 196, 8, '#3a3844');
       block(p, stair);
-      // tiered benches (left and bottom) and the stairs coming up from the bottom corners
-      for (let k = 0; k < 5; k++) p.rect(100 + k * 8, 375, 210 - k * 16, 370, shade('#8a6a4a', -k * 0.08)).rect(100 + k * 8, 375, 210 - k * 16, 3, shade('#a88a62', -k * 0.06));
-      for (let k = 0; k < 6; k++) p.rect(355, 1020 + k * 45, 730, 45, shade('#8a6a4a', -k * 0.07)).rect(355, 1020 + k * 45, 730, 4, shade('#a88a62', -k * 0.06));
-      stairsDown(p, 105, 810, 125, 490, '#9a9488', false);
-      p.rect(105, 805, 230, 85, '#9a9488');
-      stairsDown(p, 1085, 1020, 195, 280, '#bdb6a6');
-      p.text('BÜHNE', 680, 1150, '#2a2020');
+      // tiered benches on the left and in front of the stage, stairs in the bottom corners
+      for (let k = 0; k < 5; k++) p.rect(64 + k * 8, 320, 170 - k * 16, 240, shade('#8a6a4a', -k * 0.08)).rect(64 + k * 8, 320, 170 - k * 16, 3, shade('#a88a62', -k * 0.06));
+      for (let k = 0; k < 5; k++) p.rect(290, 680 + k * 36, 470, 36, shade('#8a6a4a', -k * 0.07)).rect(290, 680 + k * 36, 470, 4, shade('#a88a62', -k * 0.06));
+      p.rect(0, 600, 270, 50, '#9a9488').rect(0, 600, 270, 2, '#b4ae9e');
+      stairsDown(p, 60, 650, 120, 210, '#9a9488', false);
+      stairsDown(p, 790, 700, 210, 160, '#bdb6a6');
+      p.text('BÜHNE', 506, 846, '#2a2020');
     });
-    const solids = [{ x: 0, y: 0, w: 1280, h: 120 }, { x: stair.x, y: stair.y, w: stair.w, h: stair.h }, { x: 0, y: 370, w: 100, h: 930 },
-      { x: 100, y: 375, w: 210, h: 370 }, { x: 355, y: 1020, w: 730, h: 280 }, { x: 100, y: 810, w: 255, h: 490 }, { x: 1085, y: 1040, w: 195, h: 260 }];
-    // open the glass doors
-    solids[0] = { x: 0, y: 0, w: 360, h: 120 };
-    solids.push({ x: 430, y: 0, w: 620, h: 120 }, { x: 1120, y: 0, w: 160, h: 120 });
-    const opaque = [{ x: stair.x, y: stair.y, w: stair.w, h: stair.h }, { x: 0, y: 0, w: 1280, h: 60 }];
+    const solids = [
+      { x: 0, y: 0, w: D1, h: G }, { x: D1 + 70, y: 0, w: D2 - D1 - 70, h: G }, { x: D2 + 70, y: 0, w: AW - D2 - 70, h: G },
+      { x: stair.x, y: stair.y, w: stair.w, h: stair.h }, { x: 0, y: 300, w: 64, h: AH - 300 }, { x: 64, y: 320, w: 170, h: 240 },
+      { x: 0, y: 600, w: 270, h: AH - 600 }, { x: 290, y: 680, w: 470, h: AH - 680 }, { x: 790, y: 716, w: 210, h: AH - 716 },
+    ];
+    const opaque = [{ x: stair.x, y: stair.y, w: stair.w, h: stair.h }, { x: 0, y: 0, w: AW, h: 56 }];
     const props = [];
     const pil = pillarProp(80);
     // pillars under the corners of the galleries above
-    for (const [x, y] of [[365, 340], [1025, 340], [365, 800], [1025, 800]]) { props.push(prop(pil, x - 13, y - 90, y)); solids.push({ x: x - 12, y: y - 8, w: 24, h: 8 }); opaque.push({ x: x - 12, y: y - 12, w: 24, h: 12 }); }
-    props.push(prop(pianoProp(), 760, 560, 608)); solids.push({ x: 762, y: 572, w: 60, h: 36 }); opaque.push({ x: 762, y: 574, w: 60, h: 34 });
+    for (const [x, y] of [[270, 296], [856, 296], [270, 640], [856, 640]]) { props.push(prop(pil, x - 13, y - 90, y)); solids.push({ x: x - 12, y: y - 8, w: 24, h: 8 }); opaque.push({ x: x - 12, y: y - 12, w: 24, h: 12 }); }
+    props.push(prop(pianoProp(), 540, 420, 468)); solids.push({ x: 542, y: 432, w: 60, h: 36 }); opaque.push({ x: 542, y: 434, w: 60, h: 34 });
     const chair = outlined(14, 18, p => { p.rect(1, 6, 12, 3, '#2a2a30').rect(2, 0, 10, 6, '#2a2a30').rect(2, 9, 2, 8, '#2a2a30').rect(10, 9, 2, 8, '#2a2a30'); });
-    for (const [x, y] of [[640, 520], [680, 520], [640, 640], [700, 660], [600, 580]]) { props.push(prop(chair, x - 7, y - 16, y)); solids.push({ x: x - 6, y: y - 5, w: 12, h: 5 }); }
-    const hides = [{ x: 340, y: 340, w: 50, h: 34 }, { x: 1000, y: 340, w: 50, h: 34 }, { x: 735, y: 610, w: 100, h: 34 }, { x: 340, y: 800, w: 50, h: 34 }, { x: 1000, y: 800, w: 50, h: 34 }];
-    const zones = [{ id: 'piano', x: 760, y: 600, w: 66, h: 20, hx: 792, hy: 540, use: () => say(TEXT2.piano) }];
-    const t = teacher('dierrich', [[380, 330, 1.4], [1000, 330, 1.6], [1000, 780, 1.2], [380, 780, 1.4]], { loop: true, start: 2, speed: 48, range: 132 });
+    for (const [x, y] of [[470, 400], [500, 400], [470, 500], [530, 524], [440, 452]]) { props.push(prop(chair, x - 7, y - 16, y)); solids.push({ x: x - 6, y: y - 5, w: 12, h: 5 }); }
+    const plant = bigPlant(21);
+    for (const [x, y] of [[982, 300], [982, 520]]) { props.push(prop(plant, x - 15, y - 38, y)); solids.push({ cx: x, cy: y - 3, r: 9 }); opaque.push({ x: x - 9, y: y - 10, w: 18, h: 10 }); }
+    const hides = [{ x: 246, y: 296, w: 48, h: 30 }, { x: 832, y: 296, w: 48, h: 30 }, { x: 530, y: 468, w: 90, h: 30 }, { x: 272, y: 640, w: 30, h: 30 },
+      { x: 832, y: 640, w: 48, h: 30 }, { x: 944, y: 300, w: 46, h: 30 }, { x: 944, y: 520, w: 46, h: 30 }];
+    const zones = [{ id: 'piano', x: 540, y: 460, w: 66, h: 20, hx: 572, hy: 400, use: () => say(TEXT2.piano) }];
+    const t = teacher('dierrich', [[316, 236, 1.6], [800, 236, 1.6], [800, 600, 1.2], [316, 600, 1.4]], { loop: true, start: 2, speed: 50, range: 132 });
     const toYard = side => () => {
       const st = Game.state;
       st.escaped = true;
       Sound.door();
-      Game.goto('hof', side === 'l' ? { x: 392, y: 1374, face: 'up' } : { x: 686, y: 1374, face: 'up' });
+      Game.goto('hof', L2.yardArrival(side));
     };
     const sc = stealthScene({
-      id: 'aula', title: 'Aula', bg, props, solids, opaque, hides, zones, teachers: [t], dark: 'rgba(8,10,30,0.42)',
-      lights: [{ x: 255, y: 110, w: 1025, h: 200, a: 0.45 }],
+      id: 'aula', title: 'Aula', w: AW, h: AH, bg, props, solids, opaque, hides, zones, teachers: [t], dark: 'rgba(8,10,30,0.42)',
+      lights: [{ x: 196, y: G - 10, w: AW - 196, h: 180, a: 0.45 }],
       exits: [
-        { x: 360, y: 108, w: 70, h: 20, key: 'up', go: toYard('l') },
-        { x: 1050, y: 108, w: 70, h: 20, key: 'up', go: toYard('r') },
-        { x: 240, y: 240, w: 22, h: 74, key: 'left', go: goTo('treppe', { x: 224, y: 1132, face: 'left' }) },
+        { x: D1, y: G - 2, w: 70, h: 20, key: 'up', go: toYard('l') },
+        { x: D2, y: G - 2, w: 70, h: 20, key: 'up', go: toYard('r') },
+        { x: 182, y: AULA.stairDoor.y, w: 22, h: 74, key: 'left', go: goTo('treppe', { x: 378, y: 108, face: 'down' }) },
       ],
       enter() {
         sc.active = true;

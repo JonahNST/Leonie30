@@ -22,6 +22,14 @@ class SheetChar {
     ctx.drawImage(img, sx0, 0, fw, S, dx, dy + bob + d, fw, S);
     ctx.restore();
   }
+  // A single extra frame of the sheet (e.g. Kavita's kick = frame 3), drawn in one piece.
+  drawFrame(ctx, x, y, fi, flip) {
+    const { img, fw, fh } = this, dx = Math.round(x - fw / 2), dy = Math.round(y - fh + 1);
+    ctx.save();
+    if (flip) { ctx.translate(dx * 2 + fw, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(img, fi * fw, 0, fw, fh, dx, dy, fw, fh);
+    ctx.restore();
+  }
   // Lying flat on the belly (seen from above: back of the head and back), head to the left;
   // (x, y) is the middle of the body on the floor.
   drawLying(ctx, x, y) {

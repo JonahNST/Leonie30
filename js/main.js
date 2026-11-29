@@ -20,13 +20,14 @@ const Game = {
     addEventListener('resize', () => this.resize());
     this.resize();
     const files = ['leon_sprites', 'jonah_sprites', 'leon_portrait', 'jonah_portrait', 'leon_full', 'jonah_full',
-      'leon2_sprites', 'jonah2_sprites', 'matthias_sprites', 'leon2_portrait', 'jonah2_portrait', 'matthias_portrait'].map(f => `assets/${f}.png`);
-    const [leonS, jonahS, leonP, jonahP, leonF, jonahF, leon2S, jonah2S, matthiasS, leon2P, jonah2P, matthiasP] = await Promise.all(files.map(loadImage));
+      'leon2_sprites', 'jonah2_sprites', 'matthias_sprites', 'leon2_portrait', 'jonah2_portrait', 'matthias_portrait',
+      'kavita_sprites', 'kavita_portrait'].map(f => `assets/${f}.png`);
+    const [leonS, jonahS, leonP, jonahP, leonF, jonahF, leon2S, jonah2S, matthiasS, leon2P, jonah2P, matthiasP, kavitaS, kavitaP] = await Promise.all(files.map(loadImage));
     this.res = {
       leon: new SheetChar(leonS, 28, 46), jonah: new SheetChar(jonahS, 32, 47), leonP, jonahP, leonF, jonahF,
-      // Level 2 (Gymnasium): Leon, Jonah and Matthias a few years older
+      // Level 2 (Gymnasium): Leon, Jonah and Matthias a few years older, and Kavita (4th frame: the kick)
       leon2: new SheetChar(leon2S, 27, 44), jonah2: new SheetChar(jonah2S, 26, 44), matthias: new SheetChar(matthiasS, 29, 44),
-      leon2P, jonah2P, matthiasP,
+      kavita: new SheetChar(kavitaS, 31, 42), leon2P, jonah2P, matthiasP, kavitaP,
     };
     try {
       await Promise.race([Promise.all([document.fonts.load(`16px ${FONT_UI}`), document.fonts.load(`20px ${FONT_HAND}`)]), new Promise(r => setTimeout(r, 2500))]);
@@ -357,6 +358,7 @@ const Game = {
         else if (k === 'zeugnis') this.drawZeugnis(ctx);
         else if (k === 'porsche') this.drawPorsche(ctx);
         else if (k === 'aufsatz') this.drawAufsatz(ctx);
+        else if (k !== 'list' && this.level.drawOverlay) this.level.drawOverlay(ctx, this, k);
         else this.drawList(ctx);
       }
       this.drawToasts(ctx);
@@ -435,7 +437,7 @@ const Game = {
   },
 
   drawChapters(ctx) {
-    const x = 124, y = 22, w = 400, h = 316;
+    const w = 400, h = 100 + LEVELS.length * 46, x = 124, y = Math.round((H - h) / 2);
     this.panel(ctx, x, y, w, h);
     this.text(ctx, 'Wähle ein Level', W / 2, y + 34, 22, '#3b2416', 'center', 700);
     this.text(ctx, 'Pfeiltasten: auswählen · ENTER: starten · ESC: zurück', W / 2, y + 52, 11, '#9a7a4a', 'center');

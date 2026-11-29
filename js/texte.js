@@ -18,8 +18,6 @@ const LEVELS = [
   { n: 1, name: 'Grundschule Radenberg', sub: 'Die Grundschulzeit · 2007', ready: true },
   { n: 2, name: 'Gymnasium Wülfrath', sub: 'Die große Pause · 2011', ready: true },
   { n: 3, name: '???', sub: 'Bald verfügbar', ready: false },
-  { n: 4, name: '???', sub: 'Bald verfügbar', ready: false },
-  { n: 5, name: '???', sub: 'Bald verfügbar', ready: false },
 ];
 
 // Namen der Figuren. Sie stehen im Dialog und über den Köpfen, wenn Leon in der Nähe ist.
@@ -294,6 +292,14 @@ const TEXT2 = {
     ['jonah', 'Nicht schlecht! Die Zeit knacken wir trotzdem.'],
     ['matthias', 'Jetzt wir zwei, Jonah. Drei, zwei, eins ... los!'],
   ],
+  // Tafel, Lehrerpult mit der vergessenen Strichliste, Uhr
+  tafel: [['leon', 'Die Mathe-Aufgabe von letzter Stunde ... und daneben hat sich mal wieder jemand künstlerisch verewigt.']],
+  strichliste: [['Oscar', 12], ['Jonah', 9], ['Philipp', 7], ['Matthias', 5], ['Leon', 4], ['Renee', -1], ['Jenny', -1]],
+  liste: [
+    ['leon', 'Die Strichliste fürs Hausaufgaben-Vergessen! Hat der Lehrer hier liegen lassen.'],
+    ['leon', 'Oscar ganz oben, war ja klar. Und Renee und Jenny haben minus eins. Solche Streber.'],
+  ],
+  uhr: [['leon', 'Fünf nach halb zehn. Die große Pause hat gerade erst angefangen.']],
   // die Lehrerin, die ins Klassenzimmer kommt, sagt nur das hier:
   teacherSays: [['commandeur', '.....']],
   afterTeacher: [
@@ -388,6 +394,7 @@ const TEXT2 = {
     ['philipp', 'Naja. So weit wie Leon kann halt keiner werfen.'],
     ['matthias', 'Und wer holt ihn jetzt runter?'],
     ['jonah', 'Na, wer ihn raufgeworfen hat!'],
+    ['matthias', 'Wenn ich du wäre ....'],
   ],
   ballHint: [['leon', 'Na gut ... dann klettere ich eben an der Turnhalle hoch.']],
   turnhalle: [['leon', 'Die Turnhalle. An den Betonstreben an der Wand kann man theoretisch hochklettern ...']],
@@ -395,18 +402,30 @@ const TEXT2 = {
   climbInfo: [['info', 'Drück abwechselnd ◀ und ▶, um dich an den Streben hochzuziehen!']],
   roofUp: [['leon', 'Geschafft! Hier oben liegt ja allerhand rum ...']],
   roofJunk: [['leon', 'Zwei Fußbälle, ein Frisbee und ein einzelner Turnschuh. Wer verliert denn einen Turnschuh?']],
+  zauberwuerfel: [['leon', 'Ein Zauberwürfel! Natürlich nicht gelöst. Eine Seite ist fast fertig ... fast.']],
+  zettel: [['info', 'Auf dem Zettel steht nur ein einziges Wort: „Schädelbasisbruch“.'], ['leon', '... Okay. Ich will gar nicht wissen, wer den hier oben verloren hat.']],
+  tueten: [
+    ['leon', 'Ein paar kleine Tütchen mit ... Gras?!'],
+    ['leon', '*schnupper* ... Das riecht nach Haarspray. Da hat wohl jemand ordentlich draufgezahlt.'],
+  ],
   roofBall: [['leon', 'Da ist ja unser Tennisball! Und runter damit!']],
   aua: [['lara', 'Aua!']],
   afterAua: [['leon', 'Ups ... ich glaub, ich hab jemanden getroffen.'], ['leon', 'Schnell wieder runter hier!']],
   roofEdge: [['leon', 'Hier geht’s wieder runter.', ['Runterklettern', 'Noch bleiben']]],
   lara: [['lara', 'Wer wirft denn hier Bälle vom Dach?!'], ['leon', 'Keine Ahnung! Ich war’s nicht!']],
+  // Herr Rosenbleck hat Leon auf dem Dach gesehen
+  strafe: [
+    ['rosenbleck', 'LEON! Was hattest du auf dem Turnhallendach verloren?!'],
+    ['leon', 'Äh ... einen Tennisball?'],
+    ['rosenbleck', 'Klettern ist verboten! Nach der sechsten Stunde gehst du zu Herrn Zimmer, unserem Hausmeister, und arbeitest das ab.'],
+    ['leon', 'Na super. Dann darf ich bestimmt wieder Fenster putzen ...'],
+    ['leon', 'Aber zum Glück diesmal nicht im eiskalten Winter.'],
+    ['leon', 'Und Herr Zimmer hat wenigstens so einen guten Musik- und Postergeschmack ...'],
+  ],
   kavita: [['leon', 'Hey, du bist doch die Neue, oder?']],
   kavitaAfter: [['leon', 'UFF ...!'], ['info', 'Kavita sagt kein Wort. Sie dreht sich um und geht mit ihren Mädels davon.']],
   recover: 'Leon muss sich erst mal erholen ... ENTER: durchatmen!',
-  recovered: [
-    ['leon', 'Autsch. Die werde ich so schnell nicht vergessen.'],
-    ['info', 'Ein paar Jahre später wird Kavita Leons feste Freundin. Aber das weiß hier noch keiner.'],
-  ],
+  recovered: [['leon', 'Autsch. Die werde ich so schnell nicht vergessen.']],
   kavitaGone: [['leon', 'Lieber nicht noch mal ansprechen. Meine Knie zittern immer noch.']],
   kavitaFriends: ['Was willst DU denn?', 'Kavita redet nicht mit jedem.'],
   schueler: [
@@ -419,15 +438,15 @@ const TEXT2 = {
     'Wer hat meinen Edding geklaut?!',
     'Am Kiosk gibt’s heute Pizzabrötchen!',
   ],
-  basket: [['leon', 'Die Basketballkörbe. Einmal einen Dreier aus der Ecke ... irgendwann.']],
+  basket: [['leon', 'Das große Basketballfeld. Einmal einen Dreier aus der Ecke ... irgendwann.']],
   kaefig: [['leon', 'Der Käfig mit den Mülltonnen. Riecht genau so, wie er aussieht.']],
   wiese: [['leon', 'Die Wiese neben der Turnhalle. Im Sommer liegen hier alle in der Sonne.']],
-  niedrig: [['leon', 'Das niedrige Gebäude. Nur eine Etage – da kommt man fast aufs Dach.']],
-  veranda: [['leon', 'Die Veranda. Wenn es regnet, quetscht sich hier die halbe Schule drunter.']],
+  niedrig: [['leon', 'Das niedrige gelbe Gebäude. Nur eine Etage – da kommt man fast aufs Dach.']],
+  veranda: [['leon', 'Der erhöhte Weg am Gebäude entlang, auf der Höhe der obersten Treppenstufe. Von hier oben sieht man den ganzen Schulhof.']],
   zaun: [['leon', 'Der Zaun. Durch die Lücke in der Mitte kommt man zur Turnhalle und zur Tischtennisplatte.']],
   eingangPause: [['leon', 'Rein? Jetzt? Nee, die Pause ist noch nicht vorbei!']],
   // ---------------------------------------------------------------- Ende
-  gong: [['info', 'GONG! Die große Pause ist vorbei.'], ['leon', 'Schon vorbei? Na gut ... dann mal wieder rein.']],
+  gong: [['info', 'GONG! Die große Pause ist vorbei.'], ['info', 'Im Nu ist der Schulhof wie leergefegt.'], ['leon', 'Schon vorbei? Na gut ... dann mal wieder rein.']],
   // ===== PLATZHALTER – Jonah erwischt Leon am Eingang (dieser Dialog wird noch geschrieben) =====
   jonahEnd: [
     ['jonah', 'Leon! Warte mal kurz!'],
