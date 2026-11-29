@@ -860,7 +860,9 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     s.rundPlace = winner === 'leon' ? 1 : s.rund.final && s.rund.final.includes('leon') ? 2 : 3;
     Game.found('rundlauf');
     const W8 = winner === 'leon' ? pl : order.find(pp => pp.id === winner).n;
-    for (const pp of order) { if (pp.n !== pl) pp.n.auto = null; }
+    // everybody else gathers on the open side east of the table to watch (round the table, not through it)
+    const watchers = order.filter(pp => pp.n !== pl && pp.n !== W8).map(pp => pp.n);
+    gatherEast(watchers, 0);
     yield { wait: 0.4 };
     if (winner === 'leon') {
       yield { say: TEXT2.leonWins };
@@ -868,21 +870,41 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     } else {
       yield { say: [[winner, TEXT2.winnerThrows]] };
       yield* L2.spin(W8);
-      // only two, three metres
+      // only two, three metres – away from the table, onto a free spot
+      const [bx, by] = shortThrowSpot(W8);
       Sound.whoosh();
-      yield* flyBall(W8.x, W8.y, W8.x + 22, W8.y + 26, 0, 30, 0.6, 0);
+      yield* flyBall(W8.x, W8.y, bx, by, 0, 30, 0.6, 0);
       Sound.pok(0.8);
+      gatherEast([W8], watchers.length);
       yield { wait: 0.6 };
       yield { say: TEXT2.shortThrow };
-      const b = s.flyBall;
-      pl.auto = { x: b.x - 10, y: b.y, speed: 110, ghost: true, face: 'right' };
+      // Leon fetches the ball (walking round the table) and shows how it's done
+      const [lx, ly] = World.freeSpot(bx - 10, by, pl);
+      L2.walkPath(pl, L2.tableRoute(TT, pl.x, pl.y, lx, ly), 120, null, 'right');
       yield { until: () => !pl.auto };
       s.flyBall = null;
       Sound.hop();
       yield* throwToRoof(pl);
     }
+    // whatever happened, Leon must be able to walk on
+    [pl.x, pl.y] = World.freeSpot(pl.x, pl.y, pl);
     s.rund = null;
     s.busy = false;
+  }
+  // after the game the others stand together east of the table (the open side of the yard)
+  const WATCH = [[514, 378], [536, 402], [514, 426], [536, 450], [514, 474], [536, 498], [514, 522]];
+  function gatherEast(npcs, from) {
+    npcs.forEach((n, i) => {
+      const [x, y] = WATCH[(from + i) % WATCH.length];
+      L2.walkPath(n, L2.tableRoute(TT, n.x, n.y, x, y), 110, null, 'left');
+    });
+  }
+  // where the winner's feeble throw lands: a couple of metres away from the table, on free ground
+  function shortThrowSpot(n) {
+    const away = n.y < TT.y0 ? [-14, -36] : n.y > TT.y1 ? [-14, 36] : n.x < TT.x ? [-36, 0] : [36, 0];
+    let [x, y] = World.freeSpot(n.x + away[0], n.y + away[1], World.player);
+    if (L2.nearTable(TT, x, y) || L2.nearTable(TT, x - 10, y)) [x, y] = World.freeSpot(n.x + away[0] * 2, n.y + away[1] * 2, World.player);
+    return [x, y];
   }
 
   function* throwToRoof(thrower) {

@@ -58,6 +58,18 @@ const World = {
     return false;
   },
 
+  // The nearest position around (x, y) where `who` does not collide (searching outwards in rings).
+  freeSpot(x, y, who) {
+    if (!this.collides(x, y, who)) return [x, y];
+    for (let r = 2; r <= 90; r += 2) {
+      for (let k = 0; k < 16; k++) {
+        const a = k / 16 * Math.PI * 2, nx = Math.round(x + Math.cos(a) * r), ny = Math.round(y + Math.sin(a) * r);
+        if (!this.collides(nx, ny, who)) return [nx, ny];
+      }
+    }
+    return [x, y];
+  },
+
   update(dt, canMove) {
     this.t += dt;
     const sc = this.scene, pl = this.player;
@@ -67,6 +79,8 @@ const World = {
       if (d < 2) { const a = pl.auto; pl.auto = null; if (a.face) pl.face = a.face; if (a.done) a.done(); }
       else { dx = ax / d; dy = ay / d; }
     } else if (canMove) {
+      // safety net: if Leon ended up inside something (e.g. a figure walked into him), step to the nearest free spot
+      if (!pl.hidden && !pl.lift && this.collides(pl.x, pl.y, pl)) [pl.x, pl.y] = this.freeSpot(pl.x, pl.y, pl);
       if (Input.down.left) dx -= 1;
       if (Input.down.right) dx += 1;
       if (Input.down.up) dy -= 1;

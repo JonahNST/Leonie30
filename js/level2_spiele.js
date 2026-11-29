@@ -326,6 +326,34 @@ const L2 = {};
   };
 
   // ---------------------------------------------------------------- Rundlauf
+  // Walking round the ping pong table, never through it: tb = { x, y0, y1 } (table centre line, north and south end).
+  L2.tableCorners = tb => ({ NW: [tb.x - 54, tb.y0 - 16], SW: [tb.x - 54, tb.y1 + 24], SE: [tb.x + 54, tb.y1 + 24], NE: [tb.x + 54, tb.y0 - 16] });
+  const tableBox = tb => ({ x0: tb.x - 46, x1: tb.x + 46, y0: tb.y0 - 9, y1: tb.y1 + 14 });
+  L2.nearTable = (tb, x, y) => { const b = tableBox(tb); return x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1; };
+  // dir 1: counter-clockwise (north → west → south → east), -1: clockwise
+  function tableRouteDir(tb, x0, y0, x, y, dir) {
+    const C = L2.tableCorners(tb), box = tableBox(tb);
+    const hits = (ax, ay, bx, by) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+      for (let i = 0; i <= n; i++) { if (L2.nearTable(tb, lerp(ax, bx, i / n), lerp(ay, by, i / n))) return true; }
+      return false;
+    };
+    const order = dir > 0 ? ['NW', 'SW', 'SE', 'NE'] : ['NE', 'SE', 'SW', 'NW'];
+    const first = dir > 0 ? (y0 < box.y0 ? 'NW' : y0 > box.y1 ? 'SE' : x0 < tb.x ? 'SW' : 'NE')
+      : (y0 < box.y0 ? 'NE' : y0 > box.y1 ? 'SW' : x0 > tb.x ? 'SE' : 'NW');
+    const pts = [];
+    let k = order.indexOf(first), px = x0, py = y0;
+    for (let g = 0; g < 4 && hits(px, py, x, y); g++, k++) { const c = C[order[k % 4]]; pts.push(c); [px, py] = c; }
+    pts.push([x, y]);
+    return pts;
+  }
+  // the shorter way round the table from (x0, y0) to (x, y)
+  L2.tableRoute = (tb, x0, y0, x, y) => {
+    const len = pts => pts.reduce(([L, ax, ay], [bx, by]) => [L + Math.hypot(bx - ax, by - ay), bx, by], [0, x0, y0])[0];
+    const a = tableRouteDir(tb, x0, y0, x, y, 1), b = tableRouteDir(tb, x0, y0, x, y, -1);
+    return len(a) <= len(b) ? a : b;
+  };
+
   // tb: { x, y0, y1 } table centre line and the two ends (north y0, south y1).
   // players: [{ id, n }] where n is an NPC or World.player. Returns the winner's id.
   L2.rundlauf = function* (tb, players) {
@@ -337,29 +365,8 @@ const L2 = {};
     const q = { N: [], S: [] };
     players.forEach((pp, i) => q[i % 2 ? 'S' : 'N'].push(pp));
     // nobody ever walks through the table: paths go round its corners
-    const C = { NW: [tb.x - 54, tb.y0 - 16], SW: [tb.x - 54, tb.y1 + 24], SE: [tb.x + 54, tb.y1 + 24], NE: [tb.x + 54, tb.y0 - 16] };
-    const box = { x0: tb.x - 46, x1: tb.x + 46, y0: tb.y0 - 9, y1: tb.y1 + 14 };
-    const hits = (ax, ay, bx, by) => {
-      const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
-      for (let i = 0; i <= n; i++) { const x = lerp(ax, bx, i / n), y = lerp(ay, by, i / n); if (x > box.x0 && x < box.x1 && y > box.y0 && y < box.y1) return true; }
-      return false;
-    };
-    // dir 1: counter-clockwise (north → west → south → east), -1: clockwise
-    const routeDir = (x0, y0, x, y, dir) => {
-      const order = dir > 0 ? ['NW', 'SW', 'SE', 'NE'] : ['NE', 'SE', 'SW', 'NW'];
-      const first = dir > 0 ? (y0 < box.y0 ? 'NW' : y0 > box.y1 ? 'SE' : x0 < tb.x ? 'SW' : 'NE')
-        : (y0 < box.y0 ? 'NE' : y0 > box.y1 ? 'SW' : x0 > tb.x ? 'SE' : 'NW');
-      const pts = [];
-      let k = order.indexOf(first), px = x0, py = y0;
-      for (let g = 0; g < 4 && hits(px, py, x, y); g++, k++) { const c = C[order[k % 4]]; pts.push(c); [px, py] = c; }
-      pts.push([x, y]);
-      return pts;
-    };
-    const pathLen = (x0, y0, pts) => pts.reduce(([L, ax, ay], [bx, by]) => [L + Math.hypot(bx - ax, by - ay), bx, by], [0, x0, y0])[0];
-    const route = (n, x, y) => {
-      const a = routeDir(n.x, n.y, x, y, 1), b = routeDir(n.x, n.y, x, y, -1);
-      return pathLen(n.x, n.y, a) <= pathLen(n.x, n.y, b) ? a : b;
-    };
+    const C = L2.tableCorners(tb);
+    const route = (n, x, y) => L2.tableRoute(tb, n.x, n.y, x, y);
     const place = () => {
       for (const side of ['N', 'S']) q[side].forEach((pp, i) => {
         if (pp.running) return;
