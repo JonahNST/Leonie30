@@ -73,6 +73,7 @@ const World = {
   update(dt, canMove) {
     this.t += dt;
     const sc = this.scene, pl = this.player;
+    if (!sc) return;
     let dx = 0, dy = 0;
     if (pl.auto) {
       const ax = pl.auto.x - pl.x, ay = pl.auto.y - pl.y, d = Math.hypot(ax, ay);

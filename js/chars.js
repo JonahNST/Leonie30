@@ -406,7 +406,7 @@ function drawAdult(p, L, dir, f, mood) {
     pants: L.pants || '#3a3f52', shoes: L.shoes || '#2a2420',
   };
   const legLen = Math.round(h * 0.31), torso = Math.round(h * 0.32);
-  const g = { cx, foot, legLen, torso, legTop: foot - 3 - legLen, hy: 0, tTop: 0, hw: L.chubby ? 11 : 9 };
+  const g = { cx, foot, legLen, torso, legTop: foot - 3 - legLen, hy: 0, tTop: 0, hw: L.chubby ? 11 : L.thin ? 7 : 9 };
   g.tTop = g.legTop - torso + 2; g.hy = g.tTop - 12;
   if (dir === 'side') return drawAdultSide(p, L, c, g, f, mood);
   const back = dir === 'up', { legTop, tTop, hy, hw } = g;
@@ -427,6 +427,11 @@ function drawAdult(p, L, dir, f, mood) {
   p.rect(cx - hw, tTop, hw * 2, torso, c.top);
   p.rect(cx - hw, tTop, 2, torso, c.topD).rect(cx + hw - 2, tTop, 2, torso, c.topD);
   if (L.chubby) p.rect(cx - hw - 1, tTop + Math.round(torso * 0.45), hw * 2 + 2, Math.round(torso * 0.38), c.top);
+  if (L.bust && !back) {
+    const by = tTop + Math.round(torso * 0.2);
+    p.rect(cx - hw - 1, by, hw * 2 + 2, 7, c.top).rect(cx - hw + 1, by + 1, hw - 2, 2, c.topL).rect(cx + 1, by + 1, hw - 2, 2, c.topL);
+    p.rect(cx, by + 2, 1, 4, c.topD).rect(cx - hw + 1, by + 6, hw * 2 - 2, 1, c.topD);
+  }
   if (!L.skirt) p.rect(cx - hw, legTop - 2, hw * 2, 2, '#2a2420');
   if (!back && L.shirt) {
     const v = Math.round(torso * 0.62);
@@ -517,9 +522,10 @@ function drawAdultSide(p, L, c, g, f, mood) {
   p.rect(cx - 2 + off, legTop, 5, legLen, legC).rect(cx - 3 + off, foot - 3, 8, 4, c.shoes).rect(cx + 2 + off, foot - 3, 3, 1, shade(c.shoes, 0.35));
   const skirtEnd = legTop + Math.round(legLen * 0.55);
   if (L.skirt) p.poly([[cx - 6, legTop - 2], [cx + 6, legTop - 2], [cx + 8, skirtEnd], [cx - 8, skirtEnd]], L.skirt);
-  const sw = L.chubby ? 8 : 6;
+  const sw = L.chubby ? 8 : L.thin ? 5 : 6;
   p.rect(cx - sw, tTop, sw * 2, torso, c.top).rect(cx - sw, tTop, 2, torso, c.topD).rect(cx + sw - 1, tTop, 1, torso, c.topL);
   if (L.chubby) p.rect(cx - sw + 2, tTop + Math.round(torso * 0.45), sw * 2, Math.round(torso * 0.38), c.top);
+  if (L.bust) { const by = tTop + Math.round(torso * 0.2); p.rect(cx + sw, by + 1, 3, 5, c.top).rect(cx + sw, by + 1, 3, 1, c.topL).rect(cx + sw, by + 6, 2, 1, c.topD); }
   if (!L.skirt) p.rect(cx - sw, legTop - 2, sw * 2, 2, '#2a2420');
   if (L.shirt) p.rect(cx + sw - 3, tTop, 2, Math.round(torso * 0.6), L.shirt);
   if (L.tie) p.rect(cx + sw - 2, tTop + 2, 2, Math.round(torso * 0.5), L.tie);

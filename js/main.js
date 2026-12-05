@@ -6,6 +6,7 @@ const SAVE_KEY = 'leon30-progress';
 const VOICE = {
   leon: 420, jonah: 330, meiser: 760, info: 0, matthias: 380,
   rosenbleck: 190, commandeur: 600, sonnenschein: 240, dierrich: 700, lieberrich: 640,
+  lieber: 680, toholt: 170, zimmer: 760, szameitat: 260, mueschenich: 640, hermann: 400,
 };
 
 const Game = {
@@ -372,9 +373,9 @@ const Game = {
     ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = col; ctx.fillText(str, x, y);
   },
-  shadowText(ctx, str, x, y, size, col, align = 'center', weight = 700, sh = '#3b2416', off = 2) {
-    this.text(ctx, str, x + off, y + off, size, sh, align, weight);
-    this.text(ctx, str, x, y, size, col, align, weight);
+  shadowText(ctx, str, x, y, size, col, align = 'center', weight = 700, sh = '#3b2416', off = 2, font = FONT_UI) {
+    this.text(ctx, str, x + off, y + off, size, sh, align, weight, font);
+    this.text(ctx, str, x, y, size, col, align, weight, font);
   },
 
   // Stardew-like wooden frame with parchment inside.
@@ -424,14 +425,12 @@ const Game = {
     ctx.fillStyle = 'rgba(30,20,10,0.25)'; ctx.beginPath(); ctx.ellipse(118, 334, 62, 7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.drawImage(this.res.leonF, 49, 36 + bob, 138, 300);
     const cx = 430;
-    this.shadowText(ctx, GIFT.title, cx, 112, 66, '#ffd23f', 'center', 700, '#3b2416', 4);
-    this.text(ctx, GIFT.title, cx, 112, 66, '#ffd23f', 'center', 700);
-    this.shadowText(ctx, GIFT.subtitle, cx, 146, 19, '#ffffff', 'center', 600, '#2a4a7a', 2);
-    this.panel(ctx, cx - 150, 166, 300, 50, '#fff2cf');
-    this.text(ctx, 'Spieldauer (alle Level)', cx, 186, 12, '#7a4a24', 'center', 600);
-    this.text(ctx, GIFT.playtime, cx, 205, 17, '#3b2416', 'center', 700);
-    if (Math.floor(this.t * 1.6) % 2 === 0) this.shadowText(ctx, 'Drücke ENTER zum Starten', cx, 252, 20, '#ffffff', 'center', 600, '#2a4a7a', 2);
-    this.text(ctx, GIFT.from, cx, 282, 13, '#2a4a7a', 'center', 600);
+    this.shadowText(ctx, GIFT.dedication, cx, 52, 21, '#ffffff', 'center', 400, '#2a4a7a', 2, FONT_HAND);
+    this.shadowText(ctx, GIFT.title, cx, 128, 66, '#ffd23f', 'center', 700, '#3b2416', 4);
+    this.text(ctx, GIFT.title, cx, 128, 66, '#ffd23f', 'center', 700);
+    this.shadowText(ctx, GIFT.subtitle, cx, 162, 19, '#ffffff', 'center', 600, '#2a4a7a', 2);
+    if (Math.floor(this.t * 1.6) % 2 === 0) this.shadowText(ctx, 'Drücke ENTER zum Starten', cx, 222, 20, '#ffffff', 'center', 600, '#2a4a7a', 2);
+    this.shadowText(ctx, GIFT.from, cx, 276, 26, '#ffffff', 'center', 400, '#2a4a7a', 2, FONT_HAND);
     ctx.fillStyle = 'rgba(30,20,10,0.35)'; ctx.fillRect(0, H - 22, W, 22);
     this.text(ctx, 'Pfeiltasten: laufen  ·  SHIFT: rennen  ·  ENTER: sprechen & benutzen  ·  TAB: Erinnerungen  ·  M: Ton', W / 2, H - 7, 11, 'rgba(255,248,230,0.9)', 'center');
   },

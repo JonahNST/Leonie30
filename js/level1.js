@@ -127,6 +127,24 @@ function drawClassroomBg(p) {
   for (let x = 160; x < 306; x += 4) { p.rect(x, 610, 2, 3, '#f4e6c8'); p.rect(x, 699, 2, 3, '#f4e6c8'); }
 }
 
+const MILK = { x: 524, y: 214 };
+function milkCrateSprite() {
+  return outlined(40, 30, p => {
+    // cartons sticking out of the crate: rows of vanilla, strawberry and chocolate, one plain milk
+    const cols = [['#f6e08a', '#fff4c0'], ['#f49ab8', '#ffd0de'], ['#8a5a3a', '#b8865e']];
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) {
+      const plain = r === 0 && i === 5, [c, l] = plain ? ['#f4f4f8', '#ffffff'] : cols[(i + r) % 3];
+      const x = 3 + i * 6, y = 2 + r * 5;
+      p.rect(x, y, 5, 8, c).rect(x, y, 5, 2, l);
+      if (plain) p.rect(x + 1, y + 3, 3, 2, '#3d8bd0');
+      p.rect(x + 3, y - 2, 1, 2, '#f4f4f0');   // straw
+    }
+    // the plastic crate
+    p.rect(0, 12, 40, 18, '#2e7ac8').rect(0, 12, 40, 2, '#5aa0e8').rect(0, 28, 40, 2, '#1e5a9a');
+    for (let x = 4; x < 38; x += 7) p.rect(x, 16, 4, 9, '#245f9e');
+  });
+}
+
 function buildClassroom(res) {
   const bg = sprite(CW, CH, p => drawClassroomBg(p));
   const props = [], solids = [], zones = [];
@@ -193,6 +211,9 @@ function buildClassroom(res) {
   props.push(prop(essayPaper, tE.x - 14, tE.y - 32, tE.y + 7), prop(porschePaper, tP.x - 2, tP.y - 30, tP.y + 7));
   props.push(prop(binSprite(), 184, 104, 122));
   solids.push({ x: 184, y: 112, w: 18, h: 10 });
+  // the crate with the milk cartons for the break: vanilla, strawberry, chocolate – and one plain milk
+  props.push(prop(milkCrateSprite(), MILK.x - 21, MILK.y - 30, MILK.y));
+  solids.push({ x: MILK.x - 20, y: MILK.y - 10, w: 40, h: 10 });
 
   // ---- interactables
   const Z = (id, x, y, w, h, hx, hy, use, extra = {}) => zones.push(Object.assign({ id, x, y, w, h, hx, hy, use }, extra));
@@ -224,6 +245,7 @@ function buildClassroom(res) {
   Z('books', 28, 655, 122, 30, 88, 615, () => say(TEXT.books));
   Z('beanbag', 170, 641, 116, 36, 226, 625, () => say(TEXT.beanbag));
   Z('bin', 180, 106, 26, 20, 193, 92, () => say(TEXT.bin));
+  Z('milch', MILK.x - 24, MILK.y - 14, 48, 22, MILK.x, MILK.y - 52, () => say(TEXT.milch));
   Z('plant', 18, 128, 30, 26, 31, 104, () => say(TEXT.plant));
   Z('plant', 526, 607, 30, 26, 539, 583, () => say(TEXT.plant));
 

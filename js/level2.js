@@ -8,15 +8,17 @@ const MEM_L2 = [
   { id: 'flucht', title: 'Die große Flucht', where: 'Schulgebäude' },
   { id: 'treffpunkt', title: 'Treffpunkt Schulhof', where: 'Schulhof' },
   { id: 'kreis', title: 'Der Kreis', where: 'Schulhof' },
+  { id: 'streichholz', title: 'Ich schmeiß eine Runde!', where: 'Schulhof' },
   { id: 'rundlauf', title: 'Rundlauf mit Tennisball', where: 'Schulhof' },
   { id: 'wurf', title: 'Der Wurf aufs Dach', where: 'Schulhof' },
   { id: 'dach', title: 'Auf dem Turnhallendach', where: 'Schulhof' },
   { id: 'strafe', title: 'Ab zum Hausmeister', where: 'Schulhof' },
-  { id: 'kavita', title: 'Die Neue', where: 'Schulhof' },
+  { id: 'kavita', title: 'Neu in unserer Klasse', where: 'Schulhof' },
+  { id: 'hermann', title: 'Hermann teilt alles', where: 'Schulhof' },
   { id: 'jonahEnde', title: 'Jonah am Eingang', where: 'Schulhof' },
 ];
 // everything that has to happen on the schoolyard before the gong
-const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
+const HOF_TASKS = ['kreis', 'streichholz', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
 
 (() => {
   // ================================================================== CLASSROOM (2.05, 2. Etage)
@@ -206,6 +208,9 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
       onEnter() { World.player.alpha = undefined; },
       update(dt, w) {
         if (Math.random() < dt * 0.8) w.puff(60 + Math.random() * 600, CH - 30 - Math.random() * 120, 'spark', { life: 0.8, vy: -6 });
+        // after the race Leon leaves whenever he wants: walking into the open door is enough
+        const pl = w.player;
+        if (Game.state.mayLeave && Game.mode === 'play' && pl.y < 110 && pl.x > 62 && pl.x < 128 && Input.down.up) leaveClass();
       },
       drawGround(ctx) {
         // daylight from the windows at the bottom
@@ -234,8 +239,9 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
         if (st.race) L2.drawRaceUI(ctx, st.race);
       },
     };
-    const Z = (id, x, y, w, h, hx, hy, use) => zones.push({ id, x, y, w, h, hx, hy, use });
-    Z('door', 56, 96, 78, 16, 95, 60, () => say(Game.state.coinDone ? TEXT2.waitMuenz : [['leon', 'Wir sind doch Streitschlichter. Wir müssen hierbleiben ... eigentlich.']]));
+    const Z = (id, x, y, w, h, hx, hy, use, extra = {}) => zones.push(Object.assign({ id, x, y, w, h, hx, hy, use }, extra));
+    Z('door', 56, 96, 78, 16, 95, 60, () => Game.state.mayLeave ? leaveClass() : say(Game.state.coinDone ? TEXT2.waitMuenz : [['leon', 'Wir sind doch Streitschlichter. Wir müssen hierbleiben ... eigentlich.']]),
+      { marker: () => !!Game.state.mayLeave });
     Z('tafel', 14, 180, 16, 270, 24, 220, () => Game.openPaper('tafel', () => say(TEXT2.tafel)));
     Z('pult', DESK.x - 4, DESK.y, DESK.w + 8, DESK.h + 16, DESK.x + DESK.w / 2, DESK.y - 20, () => Game.openPaper('liste', () => say(TEXT2.liste)));
     Z('poster', 176, 96, 70, 14, 210, 40, () => say([['leon', 'Streitschlichter in der großen Pause: Leon und Matthias. Steht da so. Offiziell.']]));
@@ -343,15 +349,25 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     T.hidden = true; st.doorOpen = false; Sound.door();
     yield { wait: 0.8 };
     yield { say: TEXT2.afterTeacher };
-    // off the tables and out of the door
+    // Jonah and Matthias jump off the tables and are out of the door; Leon may still look around
     for (const n of [sc.jonah, sc.matthias]) { n.lift = 0; n.sortBias = 0; n.x += 34; Sound.hop(); }
     st.doorOpen = true; Sound.door();
     sc.jonah.auto = { x: 95, y: 104, speed: 140 };
     sc.matthias.auto = { x: 110, y: 104, speed: 140 };
-    pl.auto = { x: 95, y: 106, speed: 140, ghost: true };
-    yield { until: () => !pl.auto };
-    st.raceOn = false;
-    Game.goto('etage2', { x: 712, y: 236, face: 'down' });
+    yield { until: () => !sc.jonah.auto && !sc.matthias.auto };
+    sc.jonah.hidden = sc.matthias.hidden = true;
+    // the two race tables stay where they stopped
+    for (const tb of sc.raceTables) sc.solids.push({ x: tb.x - VT.w / 2, y: tb.y - 44, w: VT.w, h: VT.h - 4 });
+    st.mayLeave = true;
+    yield { say: TEXT2.lookAround };
+  }
+  // out of the classroom: the escape through the building begins
+  function leaveClass() {
+    const st = Game.state;
+    if (st.leftClass) return;
+    st.leftClass = true; st.doorOpen = true;
+    Sound.door();
+    Game.goto('etage2', { x: 712, y: 214, face: 'down' });
   }
 
   // ================================================================== SCHOOLYARD
@@ -372,7 +388,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
   const WALK = { y0: 1339, hx0: 829, hy0: 1319, vx0: 1090, vy0: 982, x1: 1161, steps: 22 };
   const ROOF_BALL = { x: 96, y: 322 };
   // things on the gym roof (ground coordinates of the roof): id, x, y
-  const ROOF_ITEMS = [['zauberwuerfel', 182, 244], ['zettel', 66, 252], ['tueten', 120, 336], ['roofJunk', 64, 430]];
+  const ROOF_ITEMS = [['zauberwuerfel', 182, 244], ['zettel', 66, 252], ['tueten', 120, 336], ['roofJunk', 64, 430], ['schokowaffel', 150, 446]];
   L2.yardArrival = side => ({ x: DOORS[side === 'l' ? 0 : 1][0], y: 1374, face: 'up' });
 
   const circleSpot = k => {
@@ -651,11 +667,17 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     npcs.push(...boys);
     // ---- Kavita and her friends
     const kavita = L2.sheetNpc(res.kavita, { id: 'kavita', x: 960, y: 1080, face: 'left', zw: 34, zh: 46, talk() { kavitaTalk(this); }, marker: () => markerFor('kavita') });
+    // ---- Hermann with his Schnitzelbrötchen and a Mexikostange – he shares everything
+    const hermann = {
+      id: 'hermann', look: { skin: '#f6d6bc', hair: '#a8804a', style: 'short', shirt: '#4a7a9a', pants: '#3a3a44', glasses: true },
+      x: 744, y: 1036, face: 'down', solid: 9, zw: 34, zh: 40, talk() { hermannTalk(this); }, marker: () => markerFor('hermann'),
+      carry(ctx, n) { drawHermannFood(ctx, n, Game.state.hermannShared); },
+    };
     const kf = [
       { id: 'kavita1', look: { skin: '#f3c6a0', hair: '#4a2c1d', style: 'ponytail', shirt: '#3d8bd0', pants: '#2a2a30' }, x: 992, y: 1066, face: 'left' },
       { id: 'kavita2', look: { skin: '#e8b48c', hair: '#2b1b16', style: 'bob', shirt: '#f2c230', pants: '#3a5a9a' }, x: 986, y: 1102, face: 'up' },
     ].map(n => Object.assign(n, { solid: 9, zw: 34, zh: 40, talk() { say([[n.id, TEXT2.kavitaFriends[n.id === 'kavita1' ? 0 : 1]]]); } }));
-    npcs.push(kavita, ...kf);
+    npcs.push(kavita, ...kf, hermann);
     // ---- Lara (appears after the ball came down from the roof), Herr Rosenbleck (after the climb)
     const lara = { id: 'lara', look: { skin: '#f8d4b4', hair: '#b5652a', style: 'ponytail', shirt: '#f2c230', pants: '#3a3a44' }, x: 300, y: 690, face: 'up', hidden: true, solid: 9, zw: 34, zh: 40, talk() { say(TEXT2.lara); } };
     const rosenbleck = L2.teacherNpc('rosenbleck', L2.LOOKS.rosenbleck, { x: -60, y: 0, hidden: true, light: false, tagRange: 0 });
@@ -700,13 +722,14 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
 
     const sc = {
       id: 'hof', title: 'Schulhof', w: YW, h: YH, bg, props, solids, zones, npcs, surface: 'stone', music: 'hof2', outside: '#4a5a3a',
-      jonah, matthias, friends, boys, kavita, kf, lara, rosenbleck, crowd, walkers, shooters,
+      jonah, matthias, friends, boys, kavita, kf, lara, rosenbleck, hermann, crowd, walkers, shooters,
       groundSolids: solids,
       onEnter() { onYardEnter(this); },
       update(dt, w) { updateYard(this, dt, w); },
       extraObjs(objs) {
         const s = Game.state;
         if (s.ttBall) objs.push({ sort: 9000, draw: ctx => drawTTBall(ctx, s.ttBall) });
+        if (s.match && s.match.lit) objs.push({ sort: MATCH.y, draw: ctx => drawMatchFlame(ctx, s.match) });
         for (const sh of shooters) if (sh.ball) objs.push({ sort: sh.ball.y + 2, draw: ctx => { const p = new Pix(ctx); p.ellipse(Math.round(sh.ball.x), Math.round(sh.ball.y - sh.ball.z), 3, 3, '#d8702a').dot(Math.round(sh.ball.x) - 1, Math.round(sh.ball.y - sh.ball.z) - 1, '#f8a86a'); } });
         if (s.ballOnRoof) objs.push({ sort: 9500, draw: ctx => drawRoofStuff(ctx) });
       },
@@ -717,6 +740,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
       drawUI(ctx) {
         const s = Game.state;
         if (s.knee && !s.knee.done) L2.drawKneeUI(ctx, s.knee);
+        if (s.match && !s.match.done) drawMatchUI(ctx, s.match);
         if (s.rund && !s.rund.done) L2.drawRundUI(ctx, s.rund);
         if (s.climb && !s.climb.done) L2.drawClimbUI(ctx, s.climb, GYM.H);
         if (s.recover && !s.recover.done) L2.drawRecoverUI(ctx, s.recover);
@@ -769,6 +793,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     if (what === 'kreis') return !Game.has('kreis');
     if (what === 'rundlauf') return Game.has('kreis') && !Game.has('rundlauf');
     if (what === 'kavita') return !Game.has('kavita');
+    if (what === 'hermann') return !Game.has('hermann');
     return false;
   }
 
@@ -814,7 +839,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     }
     if (atTable || ((id === 'jonah' || id === 'matthias') && Game.has('kreis') && !Game.has('rundlauf'))) {
       if (!Game.has('kreis')) return say(TEXT2.rundlaufFrueh);
-      if (!Game.has('rundlauf')) return Game.runScript(rundlaufScript(sc));
+      if (!Game.has('rundlauf')) return Game.runScript(Game.has('streichholz') ? rundlaufScript(sc) : matchesThenRundlauf(sc));
       return say(TEXT2.rundlaufNach);
     }
     if (id === 'jonah') return say(!Game.has('kreis') ? TEXT2.kreisHint : [['jonah', 'Was für ein Wurf, Leon!']]);
@@ -842,6 +867,96 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
       L2.walkPath(matthias, [[740, 760], [TT.x + 64, TT.y1 + 44]], 100, () => { matthias.face = 'left'; });
     }
     s.busy = false;
+  }
+
+  // ---- "Ich schmeiß eine Runde!": matches pinched from the chemistry room. The boys stand in a circle,
+  // somebody strikes a match and shouts – and everybody rushes into the middle to sniff the first fumes.
+  const MATCH = { x: 568, y: 452, r: 44 };
+  function* matchesThenRundlauf(sc) {
+    yield* matchScript(sc);
+    yield* rundlaufScript(sc);
+  }
+  function* matchScript(sc) {
+    const s = Game.state, pl = World.player, { jonah, matthias, boys } = sc;
+    s.busy = true;
+    for (const n of [jonah, matthias]) n.hidden = false;
+    const ring = [pl, boys[0], boys[1], matthias, boys[2], jonah, boys[3]];   // Leon on the west side
+    const spot = (i, f = 1) => { const a = Math.PI + i * Math.PI * 2 / ring.length; return [MATCH.x + Math.cos(a) * MATCH.r * f, MATCH.y + Math.sin(a) * MATCH.r * 0.72 * f]; };
+    yield { say: TEXT2.streichholzStart };
+    // everybody goes round the table to the open space east of it and forms a circle
+    ring.forEach((n, i) => { const [x, y] = spot(i); L2.walkPath(n, L2.tableRoute(TT, n.x, n.y, x, y), 120); });
+    yield { until: () => ring.every(n => !n.auto) };
+    ring.forEach(n => faceTo(n, MATCH.x, MATCH.y));
+    yield { say: TEXT2.streichholzRules };
+    const g = s.match = { round: 0, rounds: 3, ranks: [], early: 0, msg: '', lit: false };
+    const callers = [boys[1], boys[2], jonah];
+    const rush = (n, i) => { const [x, y] = spot(i, 0.3); n.rushing = true; n.auto = { x, y, speed: 190, ghost: n === pl, face: null }; };
+    for (let r = 0; r < g.rounds; r++) {
+      g.round = r + 1; g.msg = 'Abwarten ...'; g.lit = false;
+      yield { wait: 0.5 };
+      // nobody knows when it comes
+      const wait = 1.4 + Math.random() * 2.6;
+      let early = false;
+      for (let t = 0; t < wait; t += World.dtLast) { if (Input.hit('ok')) { early = true; break; } yield { wait: 0 }; }
+      if (early) {
+        g.early++; g.ranks.push(ring.length);
+        g.msg = TEXT2.streichholzEarly;
+        rush(pl, 0);
+        yield { until: () => !pl.auto };
+        World.puff(pl.x, pl.y - 70, 'text', { text: '?', s: 2, vy: -10, life: 1, col: '#ffffff' });
+        for (const n of ring) if (n !== pl) World.puff(n.x, n.y - 66, 'text', { text: 'HAHA', vy: -10, life: 1.1, col: '#ffd23f' });
+        Sound.error();
+        yield { wait: 1.2 };
+      } else {
+        // the call, the match is struck
+        const caller = callers[r];
+        World.puff(caller.x, caller.y - 74, 'text', { text: TEXT2.streichholzRuf, vy: -6, life: 1.8, col: '#ffd23f' });
+        Sound.scrape(); g.lit = true; g.msg = TEXT2.streichholzRuf;
+        const react = ring.map(n => (n === pl ? null : 0.2 + Math.random() * 0.45));
+        let tLeon = null;
+        for (let t = 0; t < 1.4; t += World.dtLast) {
+          if (tLeon === null && Input.hit('ok')) { tLeon = t; rush(pl, 0); }
+          ring.forEach((n, i) => { if (n !== pl && !n.rushing && t >= react[i]) rush(n, i); });
+          if (Math.random() < 0.5) World.puff(MATCH.x + (Math.random() - 0.5) * 6, MATCH.y - 30, 'dust', { vy: -14, vx: (Math.random() - 0.5) * 6, life: 1.1 });
+          yield { wait: 0 };
+        }
+        if (tLeon === null) rush(pl, 0);
+        const rank = tLeon === null ? ring.length : 1 + react.filter(x => x !== null && x < tLeon).length;
+        g.ranks.push(rank);
+        g.msg = tLeon === null ? TEXT2.streichholzSpaet : rank === 1 ? TEXT2.streichholzErster : TEXT2.streichholzPlatz.replace('{n}', rank);
+        yield { until: () => ring.every(n => !n.auto) };
+        // sniff!
+        for (const n of ring) { n.dip = 3; World.puff(n.x + (Math.random() - 0.5) * 8, n.y - 62, 'text', { text: 'SCHNÜFF!', vy: -8, life: 0.9, col: '#f4f0e0' }); }
+        Sound.whoosh();
+        yield { wait: 0.9 };
+        for (const n of ring) n.dip = 0;
+        g.lit = false;
+      }
+      // back to the circle
+      ring.forEach((n, i) => { const [x, y] = spot(i); n.rushing = false; n.auto = { x, y, speed: 110, ghost: n === pl }; });
+      yield { until: () => ring.every(n => !n.auto) };
+      ring.forEach(n => faceTo(n, MATCH.x, MATCH.y));
+      yield { wait: 0.6 };
+    }
+    s.matchRanks = g.ranks; s.matchEarly = g.early;
+    g.done = true;
+    Game.found('streichholz');
+    yield { wait: 0.4 };
+    yield { say: TEXT2.streichholzEnd };
+    s.match = null;
+  }
+  function drawMatchUI(ctx, g) {
+    const G = Game;
+    G.panel(ctx, W / 2 - 120, 46, 240, 46, '#fff2cf');
+    G.text(ctx, `Ich schmeiß eine Runde! · Runde ${g.round}/${g.rounds}`, W / 2, 64, 12, '#5e3c22', 'center', 700);
+    G.text(ctx, g.msg, W / 2, 82, 12, g.lit ? '#c8463a' : '#3b2416', 'center', 600);
+    G.text(ctx, 'ENTER, sobald jemand ruft – nicht zu früh!', W / 2, H - 16, 12, '#ffffff', 'center', 700);
+  }
+  function drawMatchFlame(ctx, g) {
+    if (!g || !g.lit) return;
+    const p = new Pix(ctx), x = MATCH.x, y = MATCH.y - 26, fl = Math.floor(World.t * 14) % 2;
+    p.rect(x - 1, y + 2, 2, 8, '#e8d0a0').rect(x - 1, y, 2, 2, '#c8302a');
+    p.rect(x - 2, y - 4 - fl, 4, 4 + fl, '#ff9a2a').rect(x - 1, y - 6 - fl, 2, 3, '#ffe060').dot(x, y - 2, '#ffffff');
   }
 
   // ---- Rundlauf with the boys, then the big throw onto the gym roof
@@ -956,6 +1071,10 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     for (let i = 0; i < 9; i++) p.rect(cx - 3 + (i % 3) * 3, cy - up - 3 + Math.floor(i / 3) * 3, 2, 2, cc[(i * 5 + 1) % 6]);
     p.rect(nx - 6, ny - up - 4, 12, 9, '#fdfbf3').rect(nx - 6, ny - up - 4, 12, 1, '#e8e2d0').rect(nx - 4, ny - up - 1, 8, 1, '#3a3a46').rect(nx - 4, ny - up + 2, 5, 1, '#3a3a46');
     for (const [dx, dy] of [[0, 0], [8, 3], [3, 6]]) p.rect(tx + dx - 3, ty + dy - up - 3, 6, 5, 'rgba(230,240,230,0.75)').rect(tx + dx - 2, ty + dy - up - 1, 4, 2, '#6a9a3a').rect(tx + dx - 3, ty + dy - up - 3, 6, 1, '#c8392f');
+    // an empty chocolate wafer wrapper, crumpled up
+    const [, wx, wy] = ROOF_ITEMS[4];
+    p.poly([[wx - 7, wy - up - 2], [wx + 5, wy - up - 4], [wx + 8, wy - up + 1], [wx - 4, wy - up + 3]], '#c8302a');
+    p.rect(wx - 3, wy - up - 2, 6, 2, '#f2d27a').dot(wx + 5, wy - up - 2, '#f4f4f0').dot(wx - 6, wy - up + 1, '#8a1a14');
     if (!Game.state.ballFetched) {
       const x = ROOF_BALL.x, y = ROOF_BALL.y - up;
       p.rect(x - 2, y - 2, 5, 5, '#cfe04a').dot(x - 1, y - 1, '#f4ffa8').rect(x - 2, y + 2, 5, 1, '#9ab02a');
@@ -1040,6 +1159,24 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     L2.walkPath(R, [[250, 600], [300, 662], [640, 660]], 120, () => { R.hidden = true; });
   }
 
+  // ---- Hermann shares his Schnitzelbrötchen and his Mexikostange with Leon
+  function hermannTalk(n) {
+    const s = Game.state;
+    if (s.busy) return;
+    if (s.hermannShared) return say(TEXT2.hermannAgain);
+    say(TEXT2.hermann, () => { s.hermannShared = true; Sound.success(); Game.found('hermann'); });
+  }
+  function drawHermannFood(ctx, n, shared) {
+    const p = new Pix(ctx), x = Math.round(n.x), y = Math.round(n.y), half = shared ? 0.5 : 1;
+    // the Schnitzelbrötchen in one hand
+    const bw = Math.round(12 * half) + 2;
+    p.rect(x - 15, y - 26, bw, 3, '#d8a050').rect(x - 15, y - 23, bw + 1, 2, '#b8762a').rect(x - 15, y - 21, bw, 1, '#6aa84f').rect(x - 15, y - 20, bw, 3, '#d8a050').rect(x - 15, y - 26, bw, 1, '#f0c070');
+    // the Mexikostange in the other hand: a long roll with peppers and cheese on top
+    const sh = Math.round(22 * half) + 4;
+    p.rect(x + 9, y - 18 - sh, 4, sh, '#c88a3a').rect(x + 9, y - 18 - sh, 1, sh, '#e8b060');
+    for (let k = 2; k < sh - 1; k += 3) p.dot(x + 10 + (k % 2), y - 18 - sh + k, k % 6 < 3 ? '#d8332a' : '#f2d040');
+  }
+
   // ---- Kavita
   function kavitaTalk(k) {
     const s = Game.state;
@@ -1066,7 +1203,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     k.pose = null;
     yield { say: TEXT2.kavitaAfter };
     // Kavita and her friends walk off
-    const away = [[640, 1012], [612, 1030], [664, 1046]];
+    const away = [[548, 1004], [520, 1022], [572, 1038]];
     [k, ...sc.kf].forEach((n, i) => { n.auto = { x: away[i][0], y: away[i][1], speed: 70, face: 'down' }; });
     yield* L2.recover();
     yield { say: TEXT2.recovered };
@@ -1093,7 +1230,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
   function clearYard(sc) {
     const s = Game.state;
     s.clearT = 0; s.ttBall = null;
-    const people = [...sc.crowd, ...sc.walkers, ...sc.shooters, ...sc.friends, ...sc.boys, sc.kavita, ...sc.kf, sc.lara, sc.matthias];
+    const people = [...sc.crowd, ...sc.walkers, ...sc.shooters, ...sc.friends, ...sc.boys, sc.kavita, ...sc.kf, sc.lara, sc.matthias, sc.hermann];
     for (const n of people) {
       if (n.hidden) continue;
       n.behave = null; n.pose = null; n.ball = null; n.shootT = 1e9; n.talk = null; n.marker = null;
@@ -1134,7 +1271,7 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
       }
     }
     // the ping pong boys play among themselves until Leon joins
-    if (!Game.has('rundlauf') && !s.rund && !s.gongDone) {
+    if (!Game.has('rundlauf') && !s.rund && !s.match && !s.gongDone) {
       s.ttT = (s.ttT || 0) + dt;
       const u = (s.ttT % 1.6) / 0.8, dir = u < 1 ? 1 : -1, v = u < 1 ? u : u - 1;
       const a = dir > 0 ? [TT.x, TT.y0 - 14] : [TT.x, TT.y1 + 16], b = dir > 0 ? [TT.x, TT.y1 + 16] : [TT.x, TT.y0 - 14];
@@ -1216,6 +1353,13 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
     });
   }
 
+  function matchGrade(s) {
+    const r = s.matchRanks;
+    if (!r || !r.length) return '–';
+    const avg = r.reduce((a, b) => a + b, 0) / r.length, early = s.matchEarly ? ', einmal zu früh' : '';
+    return (avg <= 1.7 ? 'sehr gut (immer ganz vorne)' : avg <= 3.5 ? 'gut (meistens vorne dabei)' : 'ausreichend (oft nur noch Rauch)') + early;
+  }
+
   // ================================================================== level object
   const LEVEL2_ = {
     n: 2,
@@ -1242,11 +1386,12 @@ const HOF_TASKS = ['kreis', 'rundlauf', 'wurf', 'dach', 'strafe', 'kavita'];
         ['Tischrennen', s.raceTime ? `gut (${s.raceTime.toFixed(1).replace('.', ',')} Sekunden)` : '–'],
         ['Flucht vor den Lehrern', `${!c ? 'sehr gut (unentdeckt)' : c <= 2 ? `gut (${c}× erwischt)` : `befriedigend (${c}× erwischt)`}, ${route}`],
         ['Im Takt bleiben', `${k >= 13 ? 'sehr gut' : k >= 9 ? 'gut' : k >= 5 ? 'befriedigend' : 'mangelhaft'} (${k} von 16)`],
+        ['Streichholz-Runde', matchGrade(s)],
         ['Rundlauf', s.rundPlace === 1 ? 'sehr gut (Sieger!)' : s.rundPlace === 2 ? 'gut (Finale)' : 'befriedigend (früh raus)'],
         ['Weitwurf', 'sehr gut (Turnhallendach)'],
         ['Klettern', Game.has('dach') ? 'gut (Ball zurückgeholt)' : '–'],
         ['Betragen', Game.has('strafe') ? 'mangelhaft (Turnhallendach)' : 'gut'],
-        ['Umgang mit der Neuen', Game.has('kavita') ? 'ungenügend (autsch)' : '–'],
+        ['Erster Eindruck bei Kavita', Game.has('kavita') ? 'ungenügend (autsch)' : '–'],
       ];
     },
   };

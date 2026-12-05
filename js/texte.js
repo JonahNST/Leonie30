@@ -7,10 +7,10 @@
 // ====================================================================================
 
 const GIFT = {
+  dedication: 'An meinen alten und ältesten Freund:',   // steht ganz oben auf der Startseite
   title: 'LEVEL 30',
   subtitle: 'Ein 8-Bit-Abenteuer für Leon',
-  playtime: 'ca. 60 Minuten',          // PLATZHALTER: Spieldauer für alle Level
-  from: 'Alles Gute zum 30., Leon! · von Jonah',
+  from: 'Alles Gute, Leon.',                             // steht ganz unten auf der Startseite
 };
 
 // Level-Übersicht. Neue Level einfach hier ergänzen.
@@ -31,6 +31,8 @@ const NAMES = {
   matthias: 'Matthias',
   rosenbleck: 'Herr Rosenbleck', commandeur: 'Frau Commandeur', sonnenschein: 'Herr Sonnenschein',
   dierrich: 'Frau Dierrich', lieberrich: 'Frau Lieberrich',
+  lieber: 'Frau Lieber', toholt: 'Herr Toholt', zimmer: 'Frau Zimmer', szameitat: 'Herr Szameitat', mueschenich: 'Frau Müschenich',
+  hermann: 'Hermann',
   lisa: 'Lisa', luisa: 'Luisa', wowo: 'Wowo', alina: 'Alina',
   lukas: 'Lukas', nico: 'Nico', tufan: 'Tufan', philipp: 'Philipp',
   kavita: 'Kavita', kavita1: 'Kavitas Freundin', kavita2: 'Kavitas Freundin', lara: 'Lara', schueler: 'Schüler',
@@ -47,15 +49,17 @@ const TEXT = {
     ['info', 'Sammle alle Erinnerungen! Gelbe Ausrufezeichen zeigen dir, wo es etwas zu entdecken gibt. Mit TAB siehst du deine Liste.'],
   ],
 
-  // ===== PLATZHALTER – dieser Dialog zwischen Jonah und Leon wird noch geschrieben =====
+  // Jonah liegt vor der Tür (nach Jonahs Vorgabe formuliert, gerne anpassen)
   jonah: [
     ['leon', 'Jonah?! Was machst du denn da auf dem Boden?'],
-    ['jonah', '[Platzhalter] Hier erzählt Jonah bald, warum er vor der Tür liegt.'],
-    ['leon', '[Platzhalter] Und hier kommt Leons Antwort hin.'],
-    ['jonah', '[Platzhalter] Na gut, ich bin dann mal weg. Wir sehen uns!'],
+    ['jonah', 'Ich sollte vorhin in der Stunde rausgehen. Angeblich hab ich mich nicht benommen.'],
+    ['jonah', 'Ich wollte aber nicht. Da hat Frau Meiser mich einfach an den Füßen zur Tür gezogen.'],
+    ['jonah', 'Und seitdem lieg ich hier. Aus Prinzip.'],
+    ['leon', 'Jonah, es ist große Pause! Draußen spielen schon alle.'],
+    ['leon', 'Komm, steh auf! Hier drin auf dem Boden verpasst du doch alles.'],
+    ['jonah', '... Na gut. Aber nur, weil Pause ist. Wir sehen uns draußen!'],
   ],
   jonahGone: [['leon', 'Und weg ist er. Typisch Jonah! Jetzt aber ab auf den Schulhof.']],
-  // =====================================================================================
 
   meiserFirst: [
     ['meiser', 'Na, Leon? Ab mit dir in die Pause, frische Luft tut gut!'],
@@ -65,7 +69,7 @@ const TEXT = {
     ['leon', 'Am besten die ganze Nacht!'],
     ['meiser', 'Wir werden sehen. Aber jetzt: raus mit dir!'],
   ],
-  meiserJonah: [['meiser', 'Und sag doch bitte Jonah, dass er nicht immer vor der Tür liegen soll. Da stolpert noch jemand!']],
+  meiserJonah: [['meiser', 'Und nimm bitte Jonah mit raus. Der liegt immer noch vor der Tür und schmollt. Da stolpert noch jemand!']],
   meiserAgain: [['meiser', 'Na los, Leon, ab in die Pause! Danach haben wir Sport.'], ['leon', 'Sport! Mein Lieblingsfach!']],
 
   glassdoor: [
@@ -100,6 +104,11 @@ const TEXT = {
   beanbag: [['leon', 'Der Sitzsack in der Leseecke. Der begehrteste Platz der ganzen Klasse!']],
   bin: [['leon', 'Der Papierkorb. Ganz oben liegt ein zerknülltes Diktat. Lieber nicht genauer hinschauen.']],
   plant: [['leon', 'Die Klassenpflanze. Wer hat diese Woche eigentlich Blumendienst?']],
+  milch: [
+    ['info', 'Im Kasten stecken die Trinkpäckchen für die Pause: Vanille, Erdbeer und Schoko.'],
+    ['info', 'Und ganz hinten in der Ecke: eine einzige normale Milch.'],
+    ['leon', 'Welches Kind sucht sich denn bitte freiwillig die normale Milch aus?'],
+  ],
   jenny: [
     ['tafel', 'Ich nutze die Pause zum Lernen! Ich rechne alle Aufgaben noch mal an der Tafel durch.'],
     ['leon', 'In der großen Pause? Echt jetzt?'],
@@ -305,7 +314,11 @@ const TEXT2 = {
   afterTeacher: [
     ['matthias', '...'],
     ['jonah', 'Okay. Die kommt gleich mit Verstärkung wieder.'],
-    ['leon', 'Nichts wie raus hier!'],
+    ['matthias', 'Nichts wie raus hier! Komm, Leon!'],
+  ],
+  lookAround: [
+    ['leon', 'Ich komm gleich nach!'],
+    ['info', 'Jonah und Matthias sind schon draußen. Du kannst dich noch umsehen – raus geht es durch die Tür oben links.'],
   ],
   // ---------------------------------------------------------------- Flucht durch das Schulgebäude
   split: [
@@ -325,14 +338,20 @@ const TEXT2 = {
     sonnenschein: 'Na, na, na ... wohin denn so eilig, junger Mann?',
     dierrich: 'Huch! Halt, stehen bleiben!',
     lieberrich: 'Leon? Raus mit dir, aber zack, zack!',
+    lieber: 'Na warte, Bürschchen! Hiergeblieben!',
+    toholt: 'Sooo. Und wo wollen wir hin?',
+    zimmer: 'Erwischt! Ab nach draußen mit dir!',
+    szameitat: 'Moment mal, Leon. Was machst du denn hier drin?',
+    mueschenich: 'Leon! Du weißt genau, dass ihr in der Pause nicht im Gebäude sein dürft!',
   },
   caughtAgain: [['info', 'Erwischt! Noch mal von vorne ...']],
   easier: [['info', 'Die Batterien der Taschenlampen werden schwächer ... die Lichtkegel sind jetzt kürzer.']],
-  enterTreppe: [['leon', 'Mist! Herr Sonnenschein läuft im Treppenhaus auf und ab.']],
+  enterTreppe: [['leon', 'Mist! Im Treppenhaus laufen Herr Sonnenschein und Frau Zimmer herum.']],
   enterEtage1: [['leon', 'Die erste Etage. Da hinten leuchtet Frau Lieberrich herum.']],
-  enterAula: [['leon', 'Die Aula! Gleich hab ich’s geschafft ... wenn Frau Dierrich nicht aufpasst.']],
+  enterAula: [['leon', 'Die Aula! Gleich hab ich’s geschafft ... wenn mich Frau Dierrich, Frau Lieber und Frau Müschenich nicht sehen.']],
   locked: [['leon', 'Abgeschlossen.']],
   loch: [['leon', 'Da ist ja immer noch das faustgroße Loch in der Wand.']],
+  muelleimer: [['leon', 'Ein ziemlich großer Mülleimer ... Hier würde vermutlich eine Alina reinpassen.']],
   glaskasten: [['leon', 'Der Glaskasten mit der Bibliothek. In der Pause ist da natürlich keiner.']],
   klasseZu: [['leon', 'Da gehe ich jetzt bestimmt nicht wieder rein!']],
   piano: [['leon', 'Der Flügel in der Aula. Ganz kurz drauf rumklimpern? ... Lieber nicht.']],
@@ -371,6 +390,26 @@ const TEXT2 = {
   ],
   kreisAgain: [['lisa', 'Noch mal wippen?', ['Klar!', 'Später']]],
   maedels: ['Zelten! Ich bring die Chips mit.', 'Hast du schon die neue Folge gesehen?', 'Wir gehen nach der Schule noch in die Stadt.', 'Psst, nicht so laut!'],
+  // ---------------------------------------------------------------- Streichholz-Runde (vor dem Rundlauf)
+  streichholzStart: [
+    ['nico', 'Psst, Jungs! Guckt mal, was ich aus dem Chemieraum mitgenommen hab.'],
+    ['info', 'Nico zieht ein paar Streichholzschachteln aus der Jackentasche.'],
+    ['tufan', 'Sehr gut! Bevor wir Rundlauf spielen: Kreis bilden!'],
+  ],
+  streichholzRules: [
+    ['info', 'Wer „Ich schmeiß eine Runde!“ ruft, zündet ein Streichholz an. Dann rennen alle in die Mitte und schnüffeln an den ersten Dämpfen.'],
+    ['info', 'Drück ENTER, sobald jemand ruft – aber nicht zu früh!'],
+  ],
+  streichholzRuf: 'ICH SCHMEISS EINE RUNDE!',
+  streichholzErster: 'Erster in der Mitte!',
+  streichholzPlatz: 'Als {n}. in der Mitte.',
+  streichholzSpaet: 'Zu spät – nur noch Rauch ...',
+  streichholzEarly: 'Zu früh! Da brennt ja noch gar nichts.',
+  streichholzEnd: [
+    ['philipp', 'Herrlich. Nichts geht über den ersten Schwefel.'],
+    ['matthias', 'Die Schachteln aus Chemie sind aber auch die besten.'],
+    ['lukas', 'So, genug geschnüffelt. Jetzt Rundlauf!'],
+  ],
   rundlaufStart: [
     ['lukas', 'Leon! Rundlauf! Du bist dabei.'],
     ['nico', 'Gespielt wird mit dem Tennisball. Ohne Schläger, nur mit der Hand.'],
@@ -402,6 +441,7 @@ const TEXT2 = {
   climbInfo: [['info', 'Drück abwechselnd ◀ und ▶, um dich an den Streben hochzuziehen!']],
   roofUp: [['leon', 'Geschafft! Hier oben liegt ja allerhand rum ...']],
   roofJunk: [['leon', 'Zwei Fußbälle, ein Frisbee und ein einzelner Turnschuh. Wer verliert denn einen Turnschuh?']],
+  schokowaffel: [['leon', 'Eine leere Schokowaffel-Verpackung. Da hat sich wohl jemand hier oben ein Picknick gegönnt.']],
   zauberwuerfel: [['leon', 'Ein Zauberwürfel! Natürlich nicht gelöst. Eine Seite ist fast fertig ... fast.']],
   zettel: [['info', 'Auf dem Zettel steht nur ein einziges Wort: „Schädelbasisbruch“.'], ['leon', '... Okay. Ich will gar nicht wissen, wer den hier oben verloren hat.']],
   tueten: [
@@ -422,12 +462,22 @@ const TEXT2 = {
     ['leon', 'Aber zum Glück diesmal nicht im eiskalten Winter.'],
     ['leon', 'Und Herr Zimmer hat wenigstens so einen guten Musik- und Postergeschmack ...'],
   ],
-  kavita: [['leon', 'Hey, du bist doch die Neue, oder?']],
+  kavita: [
+    ['leon', 'Hey! Du bist doch neu in unserer Klasse, oder? Ist heute dein erster Tag bei uns?'],
+    ['leon', 'Wie heißt du eigentlich?'],
+  ],
   kavitaAfter: [['leon', 'UFF ...!'], ['info', 'Kavita sagt kein Wort. Sie dreht sich um und geht mit ihren Mädels davon.']],
   recover: 'Leon muss sich erst mal erholen ... ENTER: durchatmen!',
-  recovered: [['leon', 'Autsch. Die werde ich so schnell nicht vergessen.']],
+  recovered: [['leon', '.... Ich glaube, sie mag mich.']],
   kavitaGone: [['leon', 'Lieber nicht noch mal ansprechen. Meine Knie zittern immer noch.']],
   kavitaFriends: ['Was willst DU denn?', 'Kavita redet nicht mit jedem.'],
+  hermann: [
+    ['hermann', 'Hey Leon! Hast du Hunger? Ich hab ein Schnitzelbrötchen und eine Mexikostange.'],
+    ['hermann', 'Hier, nimm die Hälfte. Von beidem!'],
+    ['leon', 'Danke, Hermann! Du teilst echt immer alles mit mir.'],
+    ['hermann', 'Klar. Zusammen schmeckt’s doch viel besser.'],
+  ],
+  hermannAgain: [['hermann', 'Mehr hab ich heute leider nicht. Aber morgen bring ich wieder was mit!']],
   schueler: [
     'Hast du die Mathe-Hausaufgaben? Kann ich abschreiben?',
     'Hast du meine Freundschaftsanfrage bei SchülerVZ schon angenommen?',

@@ -21,8 +21,9 @@ Auf Handy und Tablet erscheinen Touch-Tasten.
 
 1. **Grundschule Radenberg (2007):** Klassenzimmer und Schulhof.
 2. **Gymnasium Wülfrath (2011):** Streitschlichter-Dienst im Klassenzimmer (Münz Münz, Tischrennen),
-   Flucht vor den Lehrern durch die 2. Etage, das Treppenhaus (mit Zwischenpodesten), die 1. Etage und die Aula,
-   dann der Schulhof (Kniewippen im Kreis, Rundlauf, Wurf aufs Turnhallendach, Strafe bei Herrn Rosenbleck, Kavita).
+   Flucht vor zehn Lehrern durch die 2. Etage, das Treppenhaus (drei Ebenen übereinander, mit Zwischenpodesten),
+   die 1. Etage und die Aula, dann der Schulhof (Kniewippen im Kreis, „Ich schmeiß eine Runde!“ mit den
+   Streichhölzern aus Chemie, Rundlauf, Wurf aufs Turnhallendach, Strafe bei Herrn Rosenbleck, Hermann, Kavita).
 3. Noch geheim.
 
 Es gibt insgesamt drei Level.
@@ -30,13 +31,14 @@ Es gibt insgesamt drei Level.
 ## Was du anpassen kannst
 
 - **Alle Texte und Dialoge:** `js/texte.js`
-  - Level 1: `TEXT`. Die Dialoge zwischen Jonah und Leon sind mit `[Platzhalter]` markiert.
+  - Level 1: `TEXT`. Offen ist noch das Gespräch mit Jonah im Gebüsch (`TEXT.jonahYard`, `[Platzhalter]`).
+    Das Gespräch im Klassenzimmer (`TEXT.jonah`) ist nach Jonahs Vorgabe formuliert.
   - Level 2: `TEXT2`. Noch offen ist das Gespräch am Eingang (`TEXT2.jonahEnd`, `[Platzhalter]`).
     Die Lehrerin im Klassenzimmer sagt nur `.....` (`TEXT2.teacherSays`).
     Die Strichliste auf dem Lehrerpult: `TEXT2.strichliste` (Name und Anzahl Striche).
     Was Herr Rosenbleck nach dem Klettern sagt: `TEXT2.strafe`.
     Der Bericht von Jonah und Matthias auf dem Schulhof (`TEXT2.meetUp2`) ist ein Entwurf.
-  - Spieldauer auf der Startseite: `GIFT.playtime` (zurzeit ein Platzhalter).
+  - Startseite: `GIFT` (Widmung oben, Titel, Gruß unten).
   - Level-Liste für die Auswahl: `LEVELS`. Namen der Figuren: `NAMES`.
   - Lied, Abschiedsbuch-Seite und Zeugnisse: `SONG`, `LETTER`, `ZEUGNIS`, `ZEUGNIS2`.
 - **Level 1:** `js/level1.js`
