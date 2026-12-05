@@ -379,8 +379,8 @@ function teacherSprite(blink, talk) {
 }
 
 // ---------------------------------------------------------------- adults (the teachers of Level 2)
-// look: { skin, hair, style: 'bald' | 'short' | 'long' | 'shoulder' | 'bob', h: height in px, chubby, old,
-//         glasses, top, shirt, tie, pants, skirt, legs, shoes }
+// look: { skin, hair, style: 'bald' | 'short' | 'long' | 'shoulder' | 'bob' | 'bowl', h: height in px, chubby, old,
+//         glasses, top, shirt, tie, pants, skirt, legs, shoes, check (checked shirt), coat (long lab coat), apron }
 // mood: { talk, blink, o (open mouth), light: false hides the torch }
 const ADULT_W = 42, ADULT_H = 86;
 const adultCache = new Map();
@@ -432,7 +432,19 @@ function drawAdult(p, L, dir, f, mood) {
     p.rect(cx - hw - 1, by, hw * 2 + 2, 7, c.top).rect(cx - hw + 1, by + 1, hw - 2, 2, c.topL).rect(cx + 1, by + 1, hw - 2, 2, c.topL);
     p.rect(cx, by + 2, 1, 4, c.topD).rect(cx - hw + 1, by + 6, hw * 2 - 2, 1, c.topD);
   }
-  if (!L.skirt) p.rect(cx - hw, legTop - 2, hw * 2, 2, '#2a2420');
+  if (L.check) {
+    for (let k = 1; k < torso; k += 3) p.rect(cx - hw, tTop + k, hw * 2, 1, L.check);
+    for (let k = 1; k < hw * 2; k += 3) p.rect(cx - hw + k, tTop, 1, torso, L.check);
+  }
+  if (L.coat) {
+    p.rect(cx - hw - 1, tTop, hw * 2 + 2, torso + 12, c.top).rect(cx - hw - 1, tTop, 2, torso + 12, c.topD).rect(cx + hw - 1, tTop, 2, torso + 12, c.topD);
+    if (!back) p.rect(cx, tTop + 6, 1, torso + 6, c.topD).rect(cx - hw + 2, tTop + torso - 2, 3, 2, c.topD);
+  } else if (!L.skirt) p.rect(cx - hw, legTop - 2, hw * 2, 2, '#2a2420');
+  if (L.apron) {
+    const ay = tTop + Math.round(torso * 0.4);
+    if (back) p.rect(cx - hw, ay + 3, hw * 2, 1, L.apron);
+    else p.rect(cx - hw + 2, ay, hw * 2 - 4, torso - (ay - tTop) + 9, L.apron).rect(cx - 3, tTop, 1, ay - tTop, L.apron).rect(cx + 3, tTop, 1, ay - tTop, L.apron).rect(cx - hw + 2, ay + 4, hw * 2 - 4, 1, shade(L.apron, -0.12));
+  }
   if (!back && L.shirt) {
     const v = Math.round(torso * 0.62);
     p.poly([[cx - 3, tTop], [cx + 4, tTop], [cx + 1, tTop + v], [cx, tTop + v]], L.shirt);
@@ -494,16 +506,25 @@ function drawAdultHair(p, L, c, cx, hy, view) {
     }
     return;
   }
-  const len = { short: 3, long: 10, shoulder: 9, bob: 6 }[st] || 3;
+  const len = { short: 3, long: 10, shoulder: 9, bob: 6, bowl: 4 }[st] || 3;
   if (view === 'back') { fill(hy - 10, hy + len, st === 'short' ? 1 : 2); tex(hy - 9, hy + len - 1, cx - 6, cx + 6); return; }
   if (view === 'side') {
     fill(hy - 10, hy - 6, 1);
     fill(hy - 6, hy + len, st === 'short' ? 1 : 2, cx - 1);
+    if (st === 'bowl') { fill(hy - 6, hy - 4, 1); p.rect(cx - 2, hy - 3, 9, 1, c.hairD); }
     tex(hy - 9, hy - 2, cx - 6, cx + 4);
     return;
   }
   fill(hy - 10, hy - 6, 1);
   tex(hy - 9, hy - 7, cx - 6, cx + 6);
+  if (st === 'bowl') {
+    // the bowl cut: a thick straight fringe down to the eyebrows and hair over the ears
+    fill(hy - 6, hy - 4, 1);
+    p.rect(cx - 7, hy - 3, 15, 1, c.hairD);
+    p.rect(cx - 10, hy - 6, 3, 10, c.hair).rect(cx + 8, hy - 6, 3, 10, c.hair);
+    p.rect(cx - 10, hy + 4, 3, 1, c.hairD).rect(cx + 8, hy + 4, 3, 1, c.hairD);
+    return;
+  }
   if (st === 'short') { p.rect(cx - 9, hy - 6, 2, 5, c.hair).rect(cx + 8, hy - 6, 2, 5, c.hair); return; }
   if (st === 'bob') p.rect(cx - 7, hy - 6, 15, 2, c.hair);
   else p.dot(cx, hy - 9, c.hairD).dot(cx, hy - 8, c.hairD).dot(cx, hy - 7, c.hairD);
@@ -527,8 +548,14 @@ function drawAdultSide(p, L, c, g, f, mood) {
   if (L.chubby) p.rect(cx - sw + 2, tTop + Math.round(torso * 0.45), sw * 2, Math.round(torso * 0.38), c.top);
   if (L.bust) { const by = tTop + Math.round(torso * 0.2); p.rect(cx + sw, by + 1, 3, 5, c.top).rect(cx + sw, by + 1, 3, 1, c.topL).rect(cx + sw, by + 6, 2, 1, c.topD); }
   if (!L.skirt) p.rect(cx - sw, legTop - 2, sw * 2, 2, '#2a2420');
+  if (L.check) {
+    for (let k = 1; k < torso; k += 3) p.rect(cx - sw, tTop + k, sw * 2, 1, L.check);
+    for (let k = 1; k < sw * 2; k += 3) p.rect(cx - sw + k, tTop, 1, torso, L.check);
+  }
+  if (L.coat) p.rect(cx - sw, tTop, sw * 2 + 1, torso + 12, c.top).rect(cx - sw, tTop, 2, torso + 12, c.topD);
   if (L.shirt) p.rect(cx + sw - 3, tTop, 2, Math.round(torso * 0.6), L.shirt);
   if (L.tie) p.rect(cx + sw - 2, tTop + 2, 2, Math.round(torso * 0.5), L.tie);
+  if (L.apron) p.rect(cx + sw - 2, tTop + Math.round(torso * 0.4), 3, Math.round(torso * 0.6) + 9, L.apron);
   if (mood.light !== false) {
     const ay = tTop + 4;
     p.rect(cx - 2, ay - 3, 5, 6, c.top).rect(cx + 2, ay, 9, 3, c.top).rect(cx + 11, ay, 3, 3, c.skin);
@@ -541,7 +568,7 @@ function drawAdultSide(p, L, c, g, f, mood) {
   p.ellipse(cx + 1, hy, 8, 9, c.skin);
   p.rect(cx + 9, hy + 1, 1, 3, c.skin).dot(cx + 9, hy + 3, c.skinD);
   drawAdultHair(p, L, c, cx + 1, hy, 'side');
-  if (L.style !== 'long' && L.style !== 'shoulder' && L.style !== 'bob') p.rect(cx - 2, hy, 2, 3, c.skinD);
+  if (!['long', 'shoulder', 'bob', 'bowl'].includes(L.style)) p.rect(cx - 2, hy, 2, 3, c.skinD);
   const ey = hy + 1;
   p.rect(cx + 4, ey - 2, 3, 1, L.style === 'bald' ? shade(L.skin, -0.4) : c.hairD);
   if (mood.blink) p.rect(cx + 5, ey + 1, 2, 1, '#3b2416');

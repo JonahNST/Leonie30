@@ -24,37 +24,54 @@ Auf Handy und Tablet erscheinen Touch-Tasten.
    Flucht vor zehn Lehrern durch die 2. Etage, das Treppenhaus (drei Ebenen übereinander, mit Zwischenpodesten),
    die 1. Etage und die Aula, dann der Schulhof (Kniewippen im Kreis, „Ich schmeiß eine Runde!“ mit den
    Streichhölzern aus Chemie, Rundlauf, Wurf aufs Turnhallendach, Strafe bei Herrn Rosenbleck, Hermann, Kavita).
-3. Noch geheim.
+3. **Universität Duisburg-Essen (2014–2022):** Die vier Phasen gehen ineinander über, die Figuren werden älter.
+   - *Bachelor:* Mechanik-Vorlesung im MD 163 („Wer wird Hebelionär?“, Jonah schläft, die spannendste
+     Vorlesung aller Zeiten im Zeitraffer, der Riss im Türrahmen), Chemiepraktikum (Titration, Flammenfärbung,
+     Destillation), Campus an den Keksdosen (Papierflieger-Wettbewerb, Beerpong 2 gegen 2), die Mensa hat zu,
+     also Baguette (Leon belegt vier Baguettes mit viel zu viel Remoulade), dann die GET-1-Klausur.
+   - *Master:* leerer Hörsaal, Zoom hinaus zu Leon zu Hause am Laptop, Absolventenfeier mit Kavita und Lisa.
+   - *PhD:* Reaktorhalle mit Flammensprühpyrolyse (Prof. Wiggers) und Lichtbogenreaktor (Prof. Kruis),
+     dann bildet der dritte Reaktor eine Singularität.
+   - *Das Unbekannte:* der Abschlussdialog aus dem Off und die Urkunde.
 
 Es gibt insgesamt drei Level.
 
 ## Was du anpassen kannst
 
 - **Alle Texte und Dialoge:** `js/texte.js`
-  - Level 1: `TEXT`. Offen ist noch das Gespräch mit Jonah im Gebüsch (`TEXT.jonahYard`, `[Platzhalter]`).
-    Das Gespräch im Klassenzimmer (`TEXT.jonah`) ist nach Jonahs Vorgabe formuliert.
-  - Level 2: `TEXT2`. Noch offen ist das Gespräch am Eingang (`TEXT2.jonahEnd`, `[Platzhalter]`).
+  - Level 1: `TEXT`. Das Gespräch im Klassenzimmer (`TEXT.jonah`) und das im Gebüsch (`TEXT.jonahYard`)
+    sind nach Jonahs Vorgabe formuliert. Jonah wartet im Gebüsch, bis Leon alles andere auf dem Schulhof erlebt hat.
+  - Level 2: `TEXT2`. Das Gespräch am Eingang (`TEXT2.jonahEnd`) ist nach Jonahs Vorgabe formuliert.
     Die Lehrerin im Klassenzimmer sagt nur `.....` (`TEXT2.teacherSays`).
     Die Strichliste auf dem Lehrerpult: `TEXT2.strichliste` (Name und Anzahl Striche).
     Was Herr Rosenbleck nach dem Klettern sagt: `TEXT2.strafe`.
     Der Bericht von Jonah und Matthias auf dem Schulhof (`TEXT2.meetUp2`) ist ein Entwurf.
+  - Level 3: `TEXT3`. **Offen ist noch der Abschlussdialog im Unbekannten (`TEXT3.finale`, `[Platzhalter]`).**
+    Sprecher `jonahOff` und `leonOff` erscheinen ohne Gesicht, als Stimme aus dem Off.
+    Alle anderen Zeilen in `TEXT3` sind Entwürfe, ebenso die Bemerkung auf der Urkunde (`ZEUGNIS3.remark`).
+    Die Quizfrage steht in `TEXT3.hebelQuiz`, die vier Klausuraufgaben in `TEXT3.klausurFragen`.
   - Startseite: `GIFT` (Widmung oben, Titel, Gruß unten).
   - Level-Liste für die Auswahl: `LEVELS`. Namen der Figuren: `NAMES`.
-  - Lied, Abschiedsbuch-Seite und Zeugnisse: `SONG`, `LETTER`, `ZEUGNIS`, `ZEUGNIS2`.
+  - Lied, Abschiedsbuch-Seite, Zeugnisse und Urkunde: `SONG`, `LETTER`, `ZEUGNIS`, `ZEUGNIS2`, `ZEUGNIS3`.
 - **Level 1:** `js/level1.js`
 - **Level 2:** `js/level2.js` (Klassenzimmer, Schulhof, Ablauf), `js/level2_flucht.js` (Schulgebäude
   und Lehrer-Rundgänge), `js/level2_spiele.js` (Minispiele)
+- **Level 3:** `js/level3.js` (Ablauf aller Phasen), `js/level3_szenen.js` (Hörsaal, Chemiepraktikum, Campus),
+  `js/level3_orte.js` (Baguette-Laden, Seminarraum, zuhause, Absolventenfeier, Reaktorhalle, das Unbekannte),
+  `js/level3_spiele.js` (Minispiele)
 
 ## Vorlagen
 
 Die Vorlagen liegen außerhalb dieses Repos im Ordner darüber:
 
-- Figuren: `Figuren/Level 1` (Leon und Jonah, Grundschule) und `Figuren/Level 2` (Leon, Jonah, Matthias, Kavita).
+- Figuren: `Figuren/Level 1` (Leon und Jonah, Grundschule), `Figuren/Level 2` (Leon, Jonah, Matthias, Kavita)
+  und `Figuren/Level 3` (Leon und Jonah als Bachelor, Master und PhD, Kadir, Tom, Kavita, Lisa, Prof. Kruis, Prof. Wiggers).
   Daraus sind die Sprites und Porträts in `assets/` entstanden.
 - Grundrisse: `Grundrisse/Level 1` (Klassenzimmer, Schulhof) und `Grundrisse/Level 2`
   (Klassenzimmer, 2. Etage, 1. Etage, Erdgeschoss, Schulhof).
 
-Fotos von Schulen und Klassen dienen nur als Vorlage und kommen nicht ins Spiel.
+Fotos von Schulen, Klassen, der Uni und ihren Leuten (`Radenberg/`, `GymnasiumWuelfrath/`, `UniDuisburgEssen/`)
+dienen nur als Vorlage und kommen nicht ins Spiel.
 
 ## Aufbau
 
@@ -69,5 +86,9 @@ Fotos von Schulen und Klassen dienen nur als Vorlage und kommen nicht ins Spiel.
 | `js/level2_spiele.js` | Level 2: Münz Münz, Tischrennen, Kniewippen, Rundlauf, Klettern |
 | `js/level2_flucht.js` | Level 2: Etagen, Treppenhaus, Aula, Lehrer mit Taschenlampen |
 | `js/level2.js` | Level 2: Klassenzimmer, Schulhof und Ablauf |
-| `js/main.js` | Startseite, Level-Auswahl, Dialoge, Erinnerungen, Zeugnis |
-| `assets/` | Leon, Jonah, Matthias und Kavita als Sprites, Porträts und Titelbild |
+| `js/level3_spiele.js` | Level 3: Hebelionär-Quiz, Titration, Flammenfärbung, Destillation, Beerpong, Baguette, Klausur, Reaktoren |
+| `js/level3_szenen.js` | Level 3: Hörsaal MD 163 mit Zeitraffer-Show, Chemiepraktikum, Campus mit den Keksdosen |
+| `js/level3_orte.js` | Level 3: Baguette-Laden, Seminarraum, zuhause, Absolventenfeier, Reaktorhalle, das Unbekannte |
+| `js/level3.js` | Level 3: Ablauf von Bachelor, Master, PhD und dem Unbekannten, Urkunde |
+| `js/main.js` | Startseite, Level-Auswahl, Dialoge, Erinnerungen, Zeugnis und Urkunde |
+| `assets/` | Sprites und Porträts der Figuren aus Level 1 bis 3 und Titelbild |

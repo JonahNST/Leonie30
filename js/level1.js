@@ -14,7 +14,7 @@ const MEM_L1 = [
   { id: 'lied', title: 'Das Radenberg-Lied', where: 'Schulhof' },
   { id: 'fussball', title: 'Fußball in der Pause', where: 'Schulhof' },
   { id: 'fangen', title: 'Mädchen fangen Jungs', where: 'Schulhof' },
-  { id: 'jonah2', title: 'Jonah im Gebüsch', where: 'Schulhof' },
+  { id: 'jonah2', title: 'Freunde auf Probe', where: 'Schulhof' },
 ];
 const YARD_MEM = ['pinkel', 'zaun', 'stein', 'lied', 'fussball', 'fangen', 'jonah2'];
 
@@ -650,9 +650,13 @@ function buildYard(res) {
 
   // ---- people
   const npcs = buildYardKids();
+  // Jonah stays deep in the hedge until Leon has done everything else on the yard
+  const jonahReady = () => YARD_MEM.every(id => id === 'jonah2' || has(id));
   npcs.push({
     id: 'jonah', x: 202, y: 100, face: 'down', noLabel: true, zw: 44, zh: 40, tall: -6,
+    when: jonahReady, marker: () => !has('jonah2'),
     draw(ctx, n, w) {
+      if (!jonahReady()) return;
       const peek = Math.sin(w.t * 1.4) > 0.2 ? 0 : 3;
       res.jonah.drawPeek(ctx, n.x, n.y - 14 + peek, 30);
     },

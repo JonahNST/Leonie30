@@ -7,6 +7,13 @@ const VOICE = {
   leon: 420, jonah: 330, meiser: 760, info: 0, matthias: 380,
   rosenbleck: 190, commandeur: 600, sonnenschein: 240, dierrich: 700, lieberrich: 640,
   lieber: 680, toholt: 170, zimmer: 760, szameitat: 260, mueschenich: 640, hermann: 400,
+  kadir: 300, tom: 360, sokolowski: 220, elon: 280, betreuer: 520, tutor: 700, ersti: 480, orga: 560,
+  chefin: 640, kollegin: 680, aufsicht: 250, kavita: 720, lisa: 760, kruis: 200, wiggers: 260, jonahOff: 330, leonOff: 420,
+};
+// Level 3 sprite sheets: [frame width, row where the legs start]; every sheet has a <name>_portrait.png
+const SHEETS3 = {
+  leon3b: [24, 43], jonah3b: [25, 43], kadir: [26, 44], tom: [24, 42], leon3m: [25, 44], jonah3m: [26, 44],
+  kavita3: [25, 43], lisa: [23, 43], leon3p: [30, 46], jonah3p: [32, 48], kruis: [27, 43], wiggers: [27, 45],
 };
 
 const Game = {
@@ -23,6 +30,8 @@ const Game = {
     const files = ['leon_sprites', 'jonah_sprites', 'leon_portrait', 'jonah_portrait', 'leon_full', 'jonah_full',
       'leon2_sprites', 'jonah2_sprites', 'matthias_sprites', 'leon2_portrait', 'jonah2_portrait', 'matthias_portrait',
       'kavita_sprites', 'kavita_portrait'].map(f => `assets/${f}.png`);
+    const k3 = Object.keys(SHEETS3);
+    const load3 = Promise.all(k3.flatMap(k => [`assets/${k}_sprites.png`, `assets/${k}_portrait.png`]).map(loadImage));
     const [leonS, jonahS, leonP, jonahP, leonF, jonahF, leon2S, jonah2S, matthiasS, leon2P, jonah2P, matthiasP, kavitaS, kavitaP] = await Promise.all(files.map(loadImage));
     this.res = {
       leon: new SheetChar(leonS, 28, 46), jonah: new SheetChar(jonahS, 32, 47), leonP, jonahP, leonF, jonahF,
@@ -30,6 +39,9 @@ const Game = {
       leon2: new SheetChar(leon2S, 27, 44), jonah2: new SheetChar(jonah2S, 26, 44), matthias: new SheetChar(matthiasS, 29, 44),
       kavita: new SheetChar(kavitaS, 31, 42), leon2P, jonah2P, matthiasP, kavitaP,
     };
+    // Level 3 (Universität): Leon and Jonah in three phases (b, m, p), the friends and the professors
+    const img3 = await load3;
+    k3.forEach((k, i) => { this.res[k] = new SheetChar(img3[2 * i], ...SHEETS3[k]); this.res[k + 'P'] = img3[2 * i + 1]; });
     try {
       await Promise.race([Promise.all([document.fonts.load(`16px ${FONT_UI}`), document.fonts.load(`20px ${FONT_HAND}`)]), new Promise(r => setTimeout(r, 2500))]);
     } catch (e) { /* fallback fonts */ }
@@ -66,10 +78,12 @@ const Game = {
 
   // ---------------------------------------------------------------- level & story helpers
   startLevel(n) {
-    this.level = n === 2 ? LEVEL2 : LEVEL1;
+    this.level = n === 3 ? LEVEL3 : n === 2 ? LEVEL2 : LEVEL1;
     this.state = {}; this.mem = new Set(); this.playT = 0; this.toasts = []; this.timers = [];
     this.pending = null; this.script = null; this.dialog = null;
-    World.leon = n === 2 ? this.res.leon2 : this.res.leon;
+    World.leon = n === 3 ? this.res.leon3b : n === 2 ? this.res.leon2 : this.res.leon;
+    World.camFocus = null;
+    Object.assign(World.player, { drawOverride: null, alpha: undefined, sortBias: 0, dip: 0, lift: 0 });
     this.level.build(this.res);
     this.mode = 'card'; this.cardT = 0; this.fade = 1; this.fadeDir = -1;
     Sound.play(null);
@@ -123,7 +137,8 @@ const Game = {
       const r = this.script.next();
       if (r.done) { this.script = null; if (this.mode === 'script') this.mode = 'play'; return; }
       const y = r.value;
-      if (y.say) { this.scriptWait = { dialog: true }; this.say(y.say); return; }
+      // the answer to a question in the lines is kept in Game.choice
+      if (y.say) { this.scriptWait = { dialog: true }; this.say(y.say, c => { this.choice = c; }); return; }
       if (y.wait !== undefined) { this.scriptWait = { t: y.wait }; return; }
       if (y.until) { this.scriptWait = { until: y.until }; return; }
     }
@@ -167,7 +182,7 @@ const Game = {
       this.fadeAction = () => { this.mode = 'chapters'; this.menu = 0; Sound.play('title'); };
       return;
     }
-    this.mode = o.kind === 'list' && o.back === 'chase' ? 'chase' : 'play';
+    this.mode = o.kind === 'list' && o.back === 'chase' ? 'chase' : this.script ? 'script' : 'play';
     if (o.then) o.then();
   },
 
@@ -467,7 +482,7 @@ const Game = {
     this.text(ctx, `LEVEL ${n}`, W / 2, 140, 54, '#ffd23f', 'center', 700);
     this.text(ctx, lv.name, W / 2, 184, 26, '#ffffff', 'center', 700);
     this.text(ctx, lv.sub, W / 2, 212, 15, '#e8c48a', 'center');
-    const faces = n === 2 ? [this.res.leon2P, this.res.matthiasP, this.res.jonah2P] : [this.res.leonP, this.res.jonahP];
+    const faces = n === 3 ? [this.res.leon3bP, this.res.jonah3bP] : n === 2 ? [this.res.leon2P, this.res.matthiasP, this.res.jonah2P] : [this.res.leonP, this.res.jonahP];
     const gap = faces.length === 2 ? 208 : 84, x0 = W / 2 - ((faces.length - 1) * gap) / 2 - 24;
     ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2;
     faces.forEach((f, i) => { ctx.drawImage(f, x0 + i * gap, 236, 48, 48); ctx.strokeRect(x0 + i * gap, 236, 48, 48); });
@@ -508,9 +523,11 @@ const Game = {
   },
 
   drawToasts(ctx) {
+    // below the dialog box when that sits at the top, so the toast never hides what is being said
+    const y0 = this.mode === 'dialog' && this.dialog && this.dialogY() < 100 ? 158 : 48;
     this.toasts.forEach((ts, i) => {
       const a = Math.min(1, ts.t * 4, (3.4 - ts.t) * 2);
-      const y = 48 + i * 50 - (1 - Math.min(1, ts.t * 4)) * 20;
+      const y = y0 + i * 50 - (1 - Math.min(1, ts.t * 4)) * 20;
       ctx.globalAlpha = Math.max(0, a);
       this.panel(ctx, W / 2 - 140, y, 280, 44, '#fff2cf');
       ctx.drawImage(World.spr.star, W / 2 - 124, y + 16);
@@ -554,12 +571,19 @@ const Game = {
     ctx.drawImage(f, 0, 0, 36, 40, px + 10, py, 72, 80);
   },
 
+  // a scene may fix the dialog box at the top or the bottom (e.g. while a mini-game fills the lower half)
+  dialogY() {
+    const pos = World.scene && World.scene.dialogPos ? World.scene.dialogPos() : null;
+    return pos === 'top' ? 50 : pos === 'bottom' ? 252 : World.playerScreenY() > 230 ? 50 : 252;
+  },
+
   drawDialog(ctx) {
     const d = this.dialog;
     if (!d) return;
     const [who, text, choices] = d.lines[d.i];
-    const x = 20, w = W - 40, h = 98, y = World.playerScreenY() > 230 ? 50 : 252;
-    const hasPortrait = who !== 'info';
+    const x = 20, w = W - 40, h = 98, y = this.dialogY();
+    // 'info' and voices from off screen (jonahOff, leonOff) have no portrait
+    const hasPortrait = who !== 'info' && !/Off$/.test(who);
     this.panel(ctx, x, y, w, h);
     const lines = this.wrap(ctx, text, hasPortrait ? w - 140 : w - 40, 17);
     let left = d.shown;
@@ -784,31 +808,42 @@ const Game = {
     ctx.fillStyle = '#3b2416'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
     ctx.fillStyle = '#fbf8ee'; ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = '#9ab0c8'; ctx.lineWidth = 1; ctx.strokeRect(x + 8, y + 8, w - 16, h - 16);
-    this.text(ctx, Z.school, W / 2, y + 26, 11, '#6a6a7a', 'center', 600);
-    this.text(ctx, 'ZEUGNIS', W / 2, y + 56, 30, '#24305e', 'center', 700);
-    this.text(ctx, `Klasse ${Z.cls || 4} · ${Z.year} · Fach: Große Pause`, W / 2, y + 72, 11, '#6a6a7a', 'center');
+    // a long school name moves left so it does not run into Leon's photo
+    ctx.font = `600 11px ${FONT_UI}`;
+    this.text(ctx, Z.school, Math.min(W / 2, x + w - 94 - ctx.measureText(Z.school).width / 2), y + 26, 11, '#6a6a7a', 'center', 600);
+    this.text(ctx, Z.title || 'ZEUGNIS', W / 2, y + 56, 30, '#24305e', 'center', 700);
+    this.text(ctx, Z.line || `Klasse ${Z.cls || 4} · ${Z.year} · Fach: Große Pause`, W / 2, y + 72, 11, '#6a6a7a', 'center');
     this.text(ctx, 'für', x + 30, y + 98, 12, '#6a6a7a', 'left');
     this.text(ctx, 'Leon', x + 56, y + 100, 24, '#2a4aa8', 'left', 400, FONT_HAND);
-    ctx.drawImage(n === 2 ? this.res.leon2P : this.res.leonP, x + w - 84, y + 22, 58, 58);
+    const pics = this.level.portraits ? this.level.portraits(this.res) : null;
+    ctx.drawImage((pics && pics.leon) || (n === 2 ? this.res.leon2P : this.res.leonP), x + w - 84, y + 22, 58, 58);
     ctx.strokeStyle = '#3b2416'; ctx.lineWidth = 2; ctx.strokeRect(x + w - 84, y + 22, 58, 58);
     const grades = this.level.grades();
     grades.push(['Erinnerungen gefunden', `${this.mem.size} von ${this.level.memories.length}`]);
-    const step = grades.length > 8 ? 15 : 17;
+    const remark = this.wrap(ctx, 'Bemerkungen: ' + Z.remark, w - 64, 11);
+    // a long list gets tighter rows and the stamp moves down, so the remark never runs into the stamp
+    let top = y + 122, step = grades.length > 8 ? 15 : 17, stampY = y + h - 40;
+    const remarkEnd = () => top + grades.length * step + 4 + (remark.length - 1) * 13 + 3;
+    if (remarkEnd() > stampY - 22) {
+      top = y + 114; stampY = y + h - 24;
+      step = clamp(Math.floor((stampY - 24 - 7 - (remark.length - 1) * 13 - top) / grades.length), 12, 15);
+    }
+    const fs = step < 14 ? 11 : 12;
     grades.forEach(([f, g], i) => {
-      const ry = y + 122 + i * step;
-      ctx.fillStyle = i % 2 ? 'rgba(154,176,200,0.12)' : 'rgba(154,176,200,0.25)'; ctx.fillRect(x + 24, ry - 12, w - 48, 16);
-      this.text(ctx, f, x + 32, ry, 12, '#3b3b4a', 'left', 600);
-      this.text(ctx, g, x + w - 32, ry, 12, '#24305e', 'right', 700);
+      const ry = top + i * step;
+      ctx.fillStyle = i % 2 ? 'rgba(154,176,200,0.12)' : 'rgba(154,176,200,0.25)'; ctx.fillRect(x + 24, ry - 12, w - 48, Math.min(16, step));
+      this.text(ctx, f, x + 32, ry, fs, '#3b3b4a', 'left', 600);
+      this.text(ctx, g, x + w - 32, ry, fs, '#24305e', 'right', 700);
     });
-    const by = y + 122 + grades.length * step + 4;
-    this.wrap(ctx, 'Bemerkungen: ' + Z.remark, w - 64, 11).forEach((ln, i) => this.text(ctx, ln, x + 32, by + i * 13, 11, '#4a4a5a', 'left'));
+    const by = top + grades.length * step + 4;
+    remark.forEach((ln, i) => this.text(ctx, ln, x + 32, by + i * 13, 11, '#4a4a5a', 'left'));
     this.text(ctx, Z.next, x + 32, y + h - 22, 16, '#3d8a3d', 'left', 700);
     this.text(ctx, Z.sign, x + w - 92, y + h - 30, 22, '#2a4aa8', 'center', 400, FONT_HAND);
     ctx.fillStyle = '#6a6a7a'; ctx.fillRect(x + w - 150, y + h - 26, 116, 1);
     this.text(ctx, Z.signRole || 'Klassenlehrerin', x + w - 92, y + h - 14, 10, '#6a6a7a', 'center');
     // stamp
     const [st1, st2] = Z.stamp || ['GGS', 'RADENBERG'];
-    ctx.save(); ctx.translate(x + w - 200, y + h - 40); ctx.rotate(-0.25);
+    ctx.save(); ctx.translate(x + w - 200, stampY); ctx.rotate(-0.25);
     ctx.strokeStyle = 'rgba(60,90,200,0.6)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke();
     this.text(ctx, st1, 0, -2, 10, 'rgba(60,90,200,0.7)', 'center', 700);

@@ -17,7 +17,7 @@ const GIFT = {
 const LEVELS = [
   { n: 1, name: 'Grundschule Radenberg', sub: 'Die Grundschulzeit · 2007', ready: true },
   { n: 2, name: 'Gymnasium Wülfrath', sub: 'Die große Pause · 2011', ready: true },
-  { n: 3, name: '???', sub: 'Bald verfügbar', ready: false },
+  { n: 3, name: 'Universität Duisburg-Essen', sub: 'Bachelor, Master, PhD · 2014–2022', ready: true },
 ];
 
 // Namen der Figuren. Sie stehen im Dialog und über den Köpfen, wenn Leon in der Nähe ist.
@@ -36,6 +36,10 @@ const NAMES = {
   lisa: 'Lisa', luisa: 'Luisa', wowo: 'Wowo', alina: 'Alina',
   lukas: 'Lukas', nico: 'Nico', tufan: 'Tufan', philipp: 'Philipp',
   kavita: 'Kavita', kavita1: 'Kavitas Freundin', kavita2: 'Kavitas Freundin', lara: 'Lara', schueler: 'Schüler',
+  // Level 3
+  kadir: 'Kadir', tom: 'Tom', sokolowski: 'Prof. Sokolowski-Tinten', elon: 'Elon Musk', betreuer: 'Laborbetreuer',
+  tutor: 'O-Wochen-Tutorin', ersti: 'Ersti', orga: 'Beerpong-Orga', chefin: 'Die Chefin', kollegin: 'Ihre Kollegin',
+  aufsicht: 'Klausuraufsicht', kruis: 'Prof. Kruis', wiggers: 'Prof. Wiggers', jonahOff: 'Jonah', leonOff: 'Leon',
 };
 
 const TEXT = {
@@ -122,15 +126,15 @@ const TEXT = {
     ['leon', 'Moment ... und wo ist eigentlich Jonah hin?'],
     ['info', 'Auf dem Schulhof warten sieben Erinnerungen auf dich. Halte Ausschau nach den gelben Ausrufezeichen!'],
   ],
-  // ===== PLATZHALTER – zweites Gespräch mit Jonah (er hat sich auf dem Schulhof versteckt) =====
+  // Jonah wartet im Gebüsch, bis Leon alles andere auf dem Schulhof erlebt hat (Text von Jonah).
   jonahYard: [
-    ['leon', 'Jonah?! Was machst du denn im Gebüsch?'],
-    ['jonah', '[Platzhalter] Hier erzählt Jonah bald, warum er sich versteckt.'],
-    ['leon', '[Platzhalter] Und hier kommt Leons Antwort hin.'],
-    ['jonah', '[Platzhalter] Psst, verrat mich nicht!'],
+    ['jonah', 'Leon! Du hast eben total super Fußball gespielt!'],
+    ['jonah', 'Nächstes Mal will ich unbedingt mit dir zusammen spielen.'],
+    ['jonah', 'Mit dir macht Spielen total Spaß! Wollen wir Freunde sein?'],
+    ['jonah', 'Erstmal auf Probe. Schauen wir mal, wo das Ganze hingeht.'],
+    ['leon', 'Auf Probe? Na gut ... abgemacht!'],
   ],
-  jonahYardAgain: [['jonah', 'Psst! Ich bin gar nicht hier.']],
-  // =====================================================================================
+  jonahYardAgain: [['jonah', 'Freunde auf Probe! Nicht vergessen.']],
   whereJonah: [['leon', 'Fast alles erlebt ... aber wo steckt eigentlich Jonah? Der hat sich bestimmt irgendwo auf dem Schulhof versteckt!']],
   mauer: [
     ['mauer', 'Pssst, Leon! Komm mal her, ich verrat dir ein Geheimnis.'],
@@ -497,14 +501,15 @@ const TEXT2 = {
   eingangPause: [['leon', 'Rein? Jetzt? Nee, die Pause ist noch nicht vorbei!']],
   // ---------------------------------------------------------------- Ende
   gong: [['info', 'GONG! Die große Pause ist vorbei.'], ['info', 'Im Nu ist der Schulhof wie leergefegt.'], ['leon', 'Schon vorbei? Na gut ... dann mal wieder rein.']],
-  // ===== PLATZHALTER – Jonah erwischt Leon am Eingang (dieser Dialog wird noch geschrieben) =====
+  // Jonah erwischt Leon am Eingang (Text von Jonah).
   jonahEnd: [
-    ['jonah', 'Leon! Warte mal kurz!'],
-    ['jonah', '[Platzhalter] Hier kommt Jonahs Gespräch mit Leon am Eingang hin.'],
-    ['leon', '[Platzhalter] Und hier Leons Antwort.'],
-    ['jonah', '[Platzhalter] Und dann gehen beide rein.'],
+    ['jonah', 'Hey Leon, wir kennen uns ja jetzt schon ein paar Jahre.'],
+    ['jonah', 'Du bist mir sehr ans Herz gewachsen, und mit dir kann man allen möglichen Quatsch machen.'],
+    ['jonah', 'Danke, dass du immer ein loyaler Freund bist!'],
+    ['jonah', 'Ich hoffe, wir bleiben noch bis ins hohe Alter befreundet!'],
+    ['leon', 'Meinst du so bis 30 vielleicht?'],
+    ['jonah', 'Als ob wir sooo alt werden ...'],
   ],
-  // =====================================================================================
 };
 
 // Das Zeugnis am Ende von Level 2.
@@ -517,4 +522,284 @@ const ZEUGNIS2 = {
   sign: 'Die Schulleitung',
   signRole: 'Unterschrift',
   stamp: ['GYM', 'WÜLFRATH'],
+};
+
+// ====================================================================================
+//  LEVEL 3 – UNIVERSITÄT DUISBURG-ESSEN, 2014–2022
+//  Bachelor (Hörsaal MD 163, Chemiepraktikum, Keksdosen, Baguette, GET-Klausur),
+//  Master (leerer Hörsaal, zuhause, Absolventenfeier), PhD (Reaktorhalle) und das Unbekannte.
+//  Die Zeilen von Jonah unten in `finale` schreibt Jonah selbst.
+//  Alle anderen Zeilen von Level 3 (auch ZEUGNIS3.remark) sind Entwürfe – ändere sie nach Belieben.
+// ====================================================================================
+const TEXT3 = {
+  // ---------------------------------------------------------------- Hörsaal MD 163
+  vlIntro: [
+    ['info', 'Universität Duisburg-Essen, Campus Duisburg. Hörsaal MD 163, Wintersemester 2014.'],
+    ['sokolowski', 'Guten Morgen! Technische Mechanik. Heute: der Hebel.'],
+    ['sokolowski', 'Die Tafel ist schon ein bisschen voll. Macht nichts, ich schreibe einfach kleiner.'],
+    ['kadir', 'Kleiner geht nicht mehr.'],
+  ],
+  hebelFrage: [
+    ['sokolowski', 'Eine Frage an die erste Reihe. Ja, Sie!'],
+    ['leon', 'Ich?'],
+    ['sokolowski', 'Ein schwerer Stein liegt am kurzen Ende eines Hebels. Wo drücken Sie, damit Sie ihn am leichtesten anheben?'],
+  ],
+  // die Quizfrage selbst (Wer wird Hebelionär?)
+  hebelQuiz: {
+    q: 'Ein schwerer Stein liegt am kurzen Ende eines Hebels. Wo drückt man, um ihn am leichtesten anzuheben?',
+    a: ['Auf die kurze Seite', 'Auf die lange Seite', 'Direkt auf den Drehpunkt', 'Gar nicht – dafür hat man Doktoranden'],
+    right: 1,
+    audience: [17, 52, 6, 25],
+  },
+  hebelWrong: [['sokolowski', 'Hmm. Nicht ganz. Denken Sie ans Hebelgesetz: Kraft mal Kraftarm gleich Last mal Lastarm.']],
+  hebelPhone: [
+    ['info', 'Leon ruft seinen Telefonjoker an: Jonah. Er sitzt direkt neben ihm.'],
+    ['jonah', 'Zzz ... lange Seite ... zzz ...'],
+    ['leon', 'Danke, Jonah.'],
+  ],
+  hebelRight: [
+    ['sokolowski', 'Richtig! Die lange Seite. Langer Kraftarm, wenig Kraft. Archimedes wäre stolz.'],
+    ['sokolowski', 'Gebt mir einen festen Punkt, und ich hebe die Welt aus den Angeln!'],
+    ['tom', 'Und wo ist der feste Punkt?'],
+    ['sokolowski', 'Das ... ist Thema der nächsten Vorlesung.'],
+  ],
+  einschlafen: [
+    ['info', 'Die Vorlesung geht weiter. Und weiter. Und weiter.'],
+    ['kadir', 'Psst. Leon. Guck mal, Jonah.'],
+    ['tom', 'Der schläft schon wieder.'],
+    ['kadir', 'Moment ... Foto. Fürs Album.'],
+  ],
+  albumAfter: [
+    ['kadir', 'Album „Schlafender Jonah", Bild Nummer 47.'],
+    ['tom', 'Das Album wird bald dicker als das Mechanik-Skript.'],
+  ],
+  ffStart: [['info', 'Während Jonah schläft, spult die Vorlesung vor ...']],
+  aufwachen: [
+    ['jonah', 'Hm? Was ...? Ist schon vorbei?'],
+    ['jonah', 'Boah. In dieser Vorlesung passiert echt nie irgendwas Spannendes.'],
+    ['leon', '...'],
+    ['kadir', '...'],
+    ['tom', '...'],
+  ],
+  vlEnde: [['sokolowski', 'Gut, das war es für heute. Nächste Woche: Reibung. Und wer repariert eigentlich die Decke?']],
+  // Dinge im Hörsaal nach der Vorlesung
+  tafel: [
+    ['leon', 'Die Tafel ist so voll, dass man den grünen Untergrund kaum noch sieht.'],
+    ['leon', 'Irgendwo da drin steht die Klausur. Wahrscheinlich.'],
+  ],
+  nagelbrett: [['leon', 'Das Nagelbrett. Viele Nägel, wenig Druck pro Nagel. Physik. Trotzdem: nein danke.']],
+  loch: [['leon', 'Ein Loch in der Decke. Elon Musk war da. Und Jonah hat es verschlafen.']],
+  abrissbirne: [['leon', 'Die Abrissbirne. Sie ist ihm genau bis vor die Nase zurückgeschwungen. Energieerhaltung.']],
+  profAfter: [['sokolowski', 'Fragen? Nein? Sehr gut. Dann bis nächste Woche.']],
+  jonahAfter: [['jonah', 'Kommt ihr? Gleich ist Praktikum.']],
+  kadirAfter: [['kadir', 'Ich hab alles gefilmt. Glaubt uns ja sonst keiner.']],
+  tomAfter: [['tom', 'Erzählen wir es ihm?'], ['leon', 'Nö.']],
+  riss: [
+    ['leon', 'Huch. Da ist ein Riss im Türrahmen.'],
+    ['jonah', 'Da hat wohl jemand gegen getreten ...'],
+  ],
+
+  // ---------------------------------------------------------------- Chemiepraktikum
+  laborIntro: [
+    ['betreuer', 'Willkommen im Chemiepraktikum! Dieses Semester habt ihr 38 Versuche.'],
+    ['leon', 'Achtunddreißig?!'],
+    ['betreuer', 'Keine Sorge. Pro Versuch nur 20 Seiten Protokoll.'],
+    ['kadir', 'Nur.'],
+    ['tom', 'Das sind 760 Seiten.'],
+    ['betreuer', 'Heute macht ihr die ersten drei: Titration, Flammenfärbung und Destillation. Kittel an, Brille auf!'],
+  ],
+  laborDone1: [['betreuer', 'Versuch abgehakt. Nur noch 20 Seiten Protokoll.']],
+  benchAgain: [['leon', 'Den Versuch hab ich schon. Fehlen nur noch die 20 Seiten Protokoll.']],
+  laborWait: [['betreuer', 'Erst die drei Versuche, dann ist Feierabend.']],
+  laborDone: [
+    ['betreuer', 'Sehr schön, alle drei geschafft! Die Protokolle bitte bis morgen früh.'],
+    ['jonah', 'Sechzig Seiten bis morgen früh.'],
+    ['betreuer', 'Dann sind es nur noch 35 Versuche!'],
+  ],
+  laborJonah: [['jonah', 'Ich schreibe das Protokoll. Du machst die Versuche. Deal?']],
+  laborKadir: [['kadir', 'Hast du meine Schutzbrille gesehen? Ach, die hab ich auf.']],
+  laborTom: [['tom', 'Wenn es zischt, war es Chemie. Wenn es knallt, war es Physik.']],
+  abzug: [['leon', 'Der Abzug. Hier drunter riecht es nach allem gleichzeitig.']],
+
+  // ---------------------------------------------------------------- Campus mit den Keksdosen
+  campusIntro: [
+    ['tom', 'Puh. Mein Kopf riecht nach Ethanol.'],
+    ['jonah', 'Ich hab Hunger.'],
+    ['kadir', 'Mensa?'],
+    ['leon', 'Mensa!'],
+  ],
+  keksdose: [['leon', 'Die Keksdosen. Runde Gebäude mit runden Fluren. Man kommt immer wieder da an, wo man losgegangen ist.']],
+  fliegerIntro: [
+    ['tutor', 'Liebe Erstis, willkommen zur O-Woche! Und jetzt: der große Papierflieger-Wettbewerb!'],
+    ['tutor', 'Wessen Flieger zuerst über die Ziellinie kommt, gewinnt. Auf drei: eins ... zwei ... drei!'],
+  ],
+  fliegerChew: [['tutor', 'Äh ... was macht der denn da?']],
+  fliegerEnd: [
+    ['tutor', 'Er hat ... sein Papier zerkaut und über die Linie gespuckt.'],
+    ['tutor', 'Na ja. Über die Linie ist über die Linie. Gewonnen!'],
+    ['kadir', 'Einen gibt es wohl jedes Jahr ...'],
+  ],
+  beerpongIntro: [
+    ['orga', 'Beerpong! Wer traut sich?'],
+    ['jonah', 'Leon! Wir zwei gegen Kadir und Tom!'],
+    ['kadir', 'Ihr habt keine Chance.'],
+  ],
+  beerpongRules: [['info', 'Erst die Richtung, dann die Kraft. Ihr werft abwechselnd: Leon, Jonah, dann Kadir und Tom.']],
+  beerpongWin: [['jonah', 'JAAA! Leon, wir sind unschlagbar!'], ['kadir', 'Revanche. Irgendwann.']],
+  beerpongLose: [['tom', 'Tja. Das nennt man Teamwork.'], ['jonah', 'Wir haben euch gewinnen lassen. Für die Moral.']],
+  beerpongAgain: [['orga', 'Das nächste Turnier ist morgen!']],
+  pongHint: [['jonah', 'Guck mal, da hinten rechts wird Beerpong gespielt!']],
+  mensaHint: [['jonah', 'So. Und jetzt ab in die Mensa, ich verhungere.']],
+  mensaFirst: [['jonah', 'Moment, erst noch eine Runde Beerpong. Das schreit nach Revanche.']],
+  mensaZu: [
+    ['info', 'An der Tür der Mensa hängt ein Zettel: „Heute geschlossen."'],
+    ['tom', 'Die Mensa hat zu?!'],
+    ['kadir', 'Und jetzt? Baguette oder Culinarium?', ['Baguette!', 'Culinarium!']],
+  ],
+  culinarium: [['jonah', 'Culinarium? Da geht die Schlange bis zur Bibliothek. Baguette!']],
+  wieHin: [
+    ['tom', 'Und wie kommen wir da jetzt hin?'],
+    ['kadir', 'Straßenbahn?'],
+    ['jonah', 'Laufen?'],
+    ['leon', 'Ach, egal ...'],
+  ],
+  erstis: [['ersti', 'Wo ist denn hier der Hörsaal LX 1205?'], ['leon', 'Viel Glück.']],
+
+  // ---------------------------------------------------------------- Baguette-Laden
+  baguetteIntro: [
+    ['chefin', 'Hallo, Jungs! Was darf es sein?'],
+    ['jonah', 'Hähnchen, Käse, Salat. Und Remoulade.'],
+    ['kadir', 'Thunfisch, Ei, Zwiebeln. Mit Remoulade.'],
+    ['tom', 'Salami, Käse, Gurke. Remoulade.'],
+    ['leon', 'Hähnchen, Mais, Tomate. Und ganz viel Remoulade!'],
+    ['chefin', '...'],
+    ['kollegin', '...'],
+    ['chefin', 'Weißt du was? Ich hab eigentlich gar keine Lust.'],
+    ['kollegin', 'Ich auch nicht. Wir gehen eine rauchen.'],
+    ['chefin', 'Kann einer von euch kurz übernehmen?'],
+    ['leon', 'Äh ... klar?'],
+  ],
+  baguetteRules: [['info', 'Vier Baguettes nach Bestellung. Und auf jedes gehört viel zu viel Remoulade.']],
+  baguetteDone: [
+    ['chefin', 'Na, hat alles geklappt? ... Wie viel Remoulade ist das denn?!'],
+    ['leon', 'Viel zu viel. Also genau richtig.'],
+  ],
+  essen: [
+    ['jonah', 'Also nochmal zurück zu der 3. Nippel-Thematik ...'],
+    ['kadir', 'Ich muss mal wieder die Keramik spincoaten gehen.'],
+    ['tom', 'Beeil dich, aber wir müssen gleich zur GET-Klausur!'],
+    ['leon', 'Die ist HEUTE?!'],
+  ],
+  tresen: [['leon', 'Die Zutaten hinter Glas. Die Remoulade steht ganz vorne. Aus gutem Grund.']],
+
+  // ---------------------------------------------------------------- GET-1-Klausur
+  klausurIntro: [
+    ['aufsicht', 'Taschen nach vorne, Handys aus. Klausur „Grundlagen der Elektrotechnik 1".'],
+    ['aufsicht', 'Sie haben 120 Minuten. Viel Erfolg.'],
+  ],
+  klausurFragen: [
+    { q: 'Ohmsches Gesetz: Wie hängen Spannung U, Widerstand R und Stromstärke I zusammen?', a: ['U = R · I', 'U = R / I', 'U = I / R', 'U = R + I'], right: 0 },
+    { q: 'In welcher Einheit wird die elektrische Stromstärke gemessen?', a: ['Volt', 'Ampere', 'Ohm', 'Watt'], right: 1 },
+    { q: 'Was speichert ein Kondensator?', a: ['Elektrische Ladung, also Energie im elektrischen Feld', 'Magnetische Energie, wie eine Spule', 'Wärme', 'Chemische Energie, wie ein Akku'], right: 0 },
+    {
+      big: true,
+      q: 'Ein Kugelkondensator (Innenradius r₁, Außenradius r₄) trägt die Ladung Q. Für r₁ < r < r₂ ist er mit ε₁ gefüllt, für r₂ < r < r₃ mit ε₂ (geschichtet, in Reihe). Für r₃ < r < r₄ ist die obere Halbkugelschale mit ε₃ und die untere mit ε₄ gefüllt (parallel).\nWie lautet der Gaußsche Satz in Kugelkoordinaten, und welches Feld E(r) folgt daraus für r₃ < r < r₄?',
+      a: [
+        '∮ D·dA = ∫(φ: 0…2π) ∫(θ: 0…π) D_r r² sinθ dθ dφ = Q  ⇒  E(r) = Q / (4π ε₀ ε₃ ε₄ r²)',
+        '∮ D·dA = ∫(φ: 0…2π) ∫(θ: 0…π) D_r r² sinθ dθ dφ = Q  ⇒  E(r) = Q / (2π ε₀ (ε₃ + ε₄) r²)',
+        '∮ D·dA = ∫(θ: 0…π) ∫(φ: 0…2π) D_r r sinφ dφ dθ = Q  ⇒  E(r) = Q / (4π ε₀ (ε₃ + ε₄) r²)',
+        '∇·D = ρ  ⇒  E(r) = Q (1/r₁ − 1/r₄) / (ε₀ (ε₁ + ε₂ + ε₃ + ε₄))',
+      ],
+      right: 1,
+    },
+  ],
+  klausurEnde: [['aufsicht', 'Die Zeit ist um! Stifte weg!']],
+  klausurTreffen: [
+    ['tom', 'Und? Wie lief es?'],
+    ['jonah', 'Joa ... die ersten drei gingen.'],
+    ['kadir', 'Die vierte Aufgabe. Kugelkoordinaten?! Vier Dielektrika?!'],
+    ['tom', 'Ich hab einfach überall 4π hingeschrieben.'],
+  ],
+  klausurPass: [
+    ['leon', 'Ich glaube, ich hab alles richtig.'],
+    ['jonah', 'Streber.'],
+    ['kadir', 'Also insgesamt lief es ... nicht so gut.'],
+  ],
+  klausurFail: [
+    ['leon', 'Lief nicht so gut.'],
+    ['jonah', 'Lief bei uns allen nicht so gut.'],
+    ['tom', 'Nächstes Semester. Dann aber richtig.'],
+  ],
+  klausurGehen: [['jonah', 'Komm, raus hier. Ich brauch frische Luft.']],
+  aufsichtAfter: [['aufsicht', 'Die Ergebnisse hängen in sechs bis acht Wochen aus.']],
+
+  // ---------------------------------------------------------------- Master
+  masterHall: [
+    ['leon', 'Was ist hier los?'],
+    ['jonah', 'Keine Ahnung. Wo sind denn alle?'],
+  ],
+  zuhause: [
+    ['leon', 'Ach ja, da war ja was ...'],
+    ['leon', 'Dieses ach so reale Virus geht um!'],
+  ],
+  laptop: [['info', 'Online-Vorlesung. Jonah hat die Kamera aus und das Mikro an. Man hört ihn schnarchen.']],
+  klopapier: [['leon', '48 Rollen Klopapier. Man weiß ja nie.']],
+  sauerteig: [['leon', 'Mein Sauerteig. Er ist inzwischen älter als mein Masterstudium.']],
+  fenster: [['leon', 'Draußen ist niemand. Nur ein Mann mit Maske, der seinen Hund zum dritten Mal Gassi führt.']],
+  kalender: [['leon', '2020 ... 2021 ... 2022. Irgendwie war das alles ein einziger, langer Tag.']],
+  zuhauseTuer: [['leon', 'Raus hier. Irgendwann ist auch das vorbei.']],
+  abschluss: [
+    ['kavita', 'Herzlichen Glückwunsch, ihr beiden!'],
+    ['lisa', 'Ihr seht ja richtig seriös aus in den Talaren.'],
+    ['jonah', 'Täuscht.'],
+    ['kavita', 'Die Blumen sind für euch.'],
+    ['lisa', 'Und jetzt ein Foto! Gebt euch mal die Hand. Lächeln!'],
+  ],
+  abschlussFoto: [['info', 'Master of Science. Alle beide.']],
+
+  // ---------------------------------------------------------------- PhD
+  phdIntro: [
+    ['leon', 'Ich mag Flammen.'],
+    ['jonah', 'Ich mag Lichtbögen.'],
+  ],
+  phdHint: [['info', 'Prof. Wiggers steht an der Flammensprühpyrolyse (links), Prof. Kruis am Lichtbogenreaktor (rechts).']],
+  wiggers: [
+    ['wiggers', 'Leon! Sie mögen Flammen? Dann promovieren Sie bei mir, an der Flammensprühpyrolyse.'],
+    ['wiggers', 'Aber erst zeigen Sie mir, was in meinem Reaktor passiert. Von unten nach oben, bitte.'],
+  ],
+  wiggersDone: [['wiggers', 'Hervorragend! Willkommen in der Arbeitsgruppe.']],
+  wiggersAgain: [['wiggers', 'Die Flamme brennt, die Partikel landen im Filter. Herrlich.']],
+  kruis: [
+    ['kruis', 'Jonah! Sie mögen Lichtbögen? Dann promovieren Sie bei mir, am Lichtbogenreaktor.'],
+    ['jonah', 'Sehr gern! Leon, hilfst du mir kurz? Was passiert da wo?'],
+  ],
+  kruisDone: [['kruis', 'Sehr gut! Der Bogen brennt stabil. Willkommen in der Arbeitsgruppe.']],
+  kruisAgain: [['kruis', 'Wolfram oben, Graphittiegel unten. Und dazwischen: ein paar tausend Kelvin.']],
+  riesenreaktor: [['leon', 'Ein riesiger dritter Reaktor. Niemand weiß so genau, wofür der ist.']],
+  singularitaet: [
+    ['info', 'Der dritte Reaktor erwacht. Er brummt. Er leuchtet. Er ist ... sehr groß.'],
+    ['wiggers', 'Oh. Den hatten wir eigentlich ausgeschaltet.'],
+    ['kruis', 'Das sieht nach einer Singularität aus.'],
+    ['wiggers', 'Raum und Zeit brechen gerade auf. Faszinierend.'],
+  ],
+  insUnbekannte: [['info', 'Leon und Jonah wissen nicht, was als Nächstes kommt. Aber sie gehen gemeinsam. Als Freunde.']],
+
+  // ---------------------------------------------------------------- Das Unbekannte
+  // PLATZHALTER: Den Abschlussdialog aus dem Off schreibt Jonah selbst.
+  // Sprecher 'jonahOff' und 'leonOff' erscheinen ohne Gesicht, nur als Stimme aus dem Off.
+  finale: [
+    ['jonahOff', '[Platzhalter: Hier kommt Jonahs Abschlussdialog hin.]'],
+  ],
+};
+
+// Die Urkunde am Ende von Level 3.
+const ZEUGNIS3 = {
+  school: 'Universität Duisburg-Essen · Fakultät für Ingenieurwissenschaften',
+  title: 'URKUNDE',
+  line: 'Bachelor · Master · Promotion · 2014–2022 · Fach: Freundschaft',
+  remark: 'Leon hat den Hebel verstanden, 38 Versuche überlebt, im Beerpong getroffen, Baguettes mit viel zu viel Remoulade belegt, eine Pandemie im Homeoffice ausgesessen und gelernt, Flammen zu bändigen. Er ist bereit für das Unbekannte.',
+  next: 'Weiter in: Level 31',
+  sign: 'Jonah',
+  signRole: 'Bester Freund, seit Level 1',
+  stamp: ['UDE', 'DUISBURG-ESSEN'],
 };
