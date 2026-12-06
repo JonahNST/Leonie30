@@ -678,7 +678,7 @@ function buildYard(res) {
     extraObjs(objs) {
       objs.push({ sort: ball.y, draw: ctx => {
         drawBall(ctx, ball);
-        if (!has('fussball')) ctx.drawImage(World.spr.marker, Math.round(ball.x - 5), Math.round(ball.y - 30 - ball.z + Math.sin(World.t * 4) * 2));
+        if (!has('fussball')) World.drawMarker(ctx, ball.x, ball.y - 14 - ball.z);
       } });
       if (Game.state.ttBall) objs.push({ sort: 834, draw: ctx => drawPingBall(ctx) });
     },

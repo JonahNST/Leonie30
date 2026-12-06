@@ -186,12 +186,69 @@ const Input = {
       if (!e.repeat) this.press(k); else this.down[k] = true;
     });
     addEventListener('keyup', e => { const k = this.map(e); if (k) this.release(k); });
-    addEventListener('blur', () => { this.down = {}; });
-    document.querySelectorAll('[data-k]').forEach(b => {
+    const reset = () => { this.down = {}; this.fingers.clear(); this.held = new Set(); };
+    addEventListener('blur', reset);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+    // no long-press menu and no pinch zoom (iOS) anywhere in the game
+    addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    this.initTouch();
+  },
+  // Touch buttons. The arrow pad works like a real D-pad: while the finger stays down, the direction follows it, even
+  // when it slides off a button or out of the pad (3x3 grid: sides = one direction, corners = diagonal, middle = stop).
+  // OK and ★ stay pressed until the finger lifts. Every touch is preventDefault-ed, so the phone neither selects the
+  // button text nor opens a long-press menu – that used to cancel the touch and stop Leon mid-walk.
+  fingers: new Map(), held: new Set(),
+  initTouch() {
+    const box = document.getElementById('touch'), pad = box && box.querySelector('.pad');
+    if (!box) return;
+    const sync = () => {
+      const now = new Set();
+      for (const f of this.fingers.values()) f.keys.forEach(k => now.add(k));
+      for (const k of this.held) if (!now.has(k)) this.release(k);
+      for (const k of now) if (!this.held.has(k)) this.press(k);
+      this.held = now;
+    };
+    const padKeys = (x, y) => {
+      const r = pad.getBoundingClientRect(), mid = r.width / 6, keys = [];
+      const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+      if (dx < -mid) keys.push('left'); else if (dx > mid) keys.push('right');
+      if (dy < -mid) keys.push('up'); else if (dy > mid) keys.push('down');
+      return keys;
+    };
+    box.addEventListener('touchstart', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        const btn = t.target.closest && t.target.closest('[data-k]');
+        if (t.target.closest && t.target.closest('.pad')) this.fingers.set(t.identifier, { pad: true, keys: padKeys(t.clientX, t.clientY) });
+        else if (btn) this.fingers.set(t.identifier, { keys: [btn.dataset.k] });
+      }
+      sync();
+    }, { passive: false });
+    box.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        const f = this.fingers.get(t.identifier);
+        if (f && f.pad) f.keys = padKeys(t.clientX, t.clientY);
+      }
+      sync();
+    }, { passive: false });
+    const end = e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) this.fingers.delete(t.identifier);
+      // drop fingers whose touchend never arrived
+      const alive = new Set(Array.from(e.touches, t => t.identifier));
+      for (const id of this.fingers.keys()) if (!alive.has(id)) this.fingers.delete(id);
+      sync();
+    };
+    box.addEventListener('touchend', end, { passive: false });
+    box.addEventListener('touchcancel', end, { passive: false });
+    // mouse or pen on the on-screen buttons (touch is handled above)
+    box.querySelectorAll('[data-k]').forEach(b => {
       const k = b.dataset.k;
-      b.addEventListener('pointerdown', e => { e.preventDefault(); this.press(k); });
+      b.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') { e.preventDefault(); this.press(k); } });
       for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) {
-        b.addEventListener(ev, () => this.release(k));
+        b.addEventListener(ev, e => { if (e.pointerType !== 'touch') this.release(k); });
       }
     });
   },

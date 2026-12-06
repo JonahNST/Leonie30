@@ -70,6 +70,7 @@ const Game = {
     this.canvas.width = Math.floor(W * s * dpr);
     this.canvas.height = Math.floor(H * s * dpr);
     this.SC = this.canvas.width / W;
+    World.markerScale = s < 1.5 ? 2 : 1;
   },
 
   newBalloon(y) {

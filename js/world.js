@@ -250,18 +250,23 @@ const World = {
       for (const n of sc.npcs) {
         const name = NAMES[n.id];
         if (!name || n.hidden || n.noLabel || Math.hypot(n.x - pl.x, n.y - pl.y) > (n.tagRange || 64)) continue;
-        const ww = textWidth(name) + 6, hy = n.y - 66 - (n.lift || 0) - (n.tall || 0) - (near && near.npc === n ? 14 : 0) - (n.marker && n.marker() ? 26 : 0);
+        const ww = textWidth(name) + 6, hy = n.y - 66 - (n.lift || 0) - (n.tall || 0) - (near && near.npc === n ? 14 : 0) - (n.marker && n.marker() ? 10 + 16 * this.markerScale : 0);
         const x = Math.round(n.x - ww / 2), y = Math.round(hy);
         p.box(x, y, ww, 9, '#3b2416').text(name, x + 3, y + 2, '#fff6dc');
       }
     }
     // quest markers
-    const bounce = Math.round(Math.sin(this.t * 4) * 2);
-    for (const z of this.zones()) {
-      if (z.marker && z.marker()) ctx.drawImage(this.spr.marker, Math.round(z.hx - 5), Math.round(z.hy - 26 + bounce));
-    }
+    for (const z of this.zones()) if (z.marker && z.marker()) this.drawMarker(ctx, z.hx, z.hy - 10);
     ctx.restore();
     if (sc.drawScreen) sc.drawScreen(ctx, this);
+  },
+
+  // The bouncing "!" with its foot at (x, y). On small screens (phones) it is drawn twice as big,
+  // otherwise it shrinks to a few pixels there and is easy to miss. Game.resize sets markerScale.
+  markerScale: 1,
+  drawMarker(ctx, x, y) {
+    const m = this.spr.marker, k = this.markerScale, w = m.width * k, h = m.height * k;
+    ctx.drawImage(m, Math.round(x - w / 2), Math.round(y - h + Math.sin(this.t * 4) * 2 * k), w, h);
   },
 
   drawParticles(ctx) {
