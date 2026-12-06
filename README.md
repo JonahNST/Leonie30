@@ -50,6 +50,9 @@ Es gibt insgesamt drei Level.
     Sprecher `jonahOff` und `leonOff` erscheinen ohne Gesicht, als Stimme aus dem Off.
     Alle anderen Zeilen in `TEXT3` sind Entwürfe, ebenso die Bemerkung auf der Urkunde (`ZEUGNIS3.remark`).
     Die Quizfrage steht in `TEXT3.hebelQuiz`, die vier Klausuraufgaben in `TEXT3.klausurFragen`.
+    **Level 3 ist gerade eine Baustelle:** Nach dem Hörsaal kommt das Schild `TEXT3.baustelle`, dann geht es
+    zurück zur Level-Auswahl. Freischalten: `BAUSTELLE3` in `js/texte.js` auf `false` setzen.
+    Zum Testen spielt `index.html?komplett` das ganze Level.
   - Startseite: `GIFT` (Widmung oben, Titel, Gruß unten).
   - Level-Liste für die Auswahl: `LEVELS`. Namen der Figuren: `NAMES`.
   - Lied, Abschiedsbuch-Seite, Zeugnisse und Urkunde: `SONG`, `LETTER`, `ZEUGNIS`, `ZEUGNIS2`, `ZEUGNIS3`.

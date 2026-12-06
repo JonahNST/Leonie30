@@ -93,10 +93,62 @@ const MEM_L3 = [
     yield { say: TEXT3.riss };
     Game.found('riss');
     yield { wait: 0.5 };
+    if (baustelle()) { yield { until: () => !Game.toasts.length }; return openBaustelle(); }
     yield* fadeTo('labor', { x: L3.LB.door[0], y: L3.LB.door[1] - 34, face: 'up' });
     yield { wait: 0.3 };
     yield { say: TEXT3.laborIntro };
     s.laborIntro = true; s.benchDone = [false, false, false];
+  }
+
+  // ================================================================== Baustelle
+  // While BAUSTELLE3 (texte.js) is on, the level ends after the lecture hall: a construction sign, then back to
+  // the level list (not counted as done). index.html?komplett plays the whole level anyway, for testing.
+  const baustelle = () => BAUSTELLE3 && !/[?&]komplett\b/.test(location.search);
+  function openBaustelle() {
+    Sound.error();
+    Game.overlay = {
+      kind: 'baustelle', t: 0,
+      then: () => {
+        Game.mode = 'fade'; Game.fadeDir = 1;
+        Game.fadeAction = () => { Game.mode = 'chapters'; Game.menu = 2; Sound.play('title'); };
+      },
+    };
+    Game.mode = 'overlay';
+  }
+  function drawBaustelle(ctx, G) {
+    const o = G.overlay, pop = Math.min(1, o.t * 4), B = TEXT3.baustelle;
+    ctx.fillStyle = 'rgba(18,12,8,0.7)'; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(W / 2, H / 2); ctx.scale(0.85 + 0.15 * pop, 0.85 + 0.15 * pop); ctx.translate(-W / 2, -H / 2);
+    ctx.globalAlpha = pop;
+    const w = 440, h = 216, x = (W - w) / 2, y = 52;
+    G.panel(ctx, x, y, w, h, '#fff2cf');
+    // yellow and black warning stripes at the top and the bottom of the sign
+    const stripes = sy => {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x + 14, sy, w - 28, 16); ctx.clip();
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 14, sy, w - 28, 16);
+      ctx.fillStyle = '#2b2118';
+      for (let sx = x - 2; sx < x + w; sx += 28) {
+        ctx.beginPath(); ctx.moveTo(sx, sy + 16); ctx.lineTo(sx + 14, sy + 16); ctx.lineTo(sx + 30, sy); ctx.lineTo(sx + 16, sy); ctx.fill();
+      }
+      ctx.restore();
+    };
+    stripes(y + 14); stripes(y + h - 30);
+    // two traffic cones next to the text
+    const cone = (cx, by) => {
+      for (let r = 0; r < 12; r++) {
+        ctx.fillStyle = r === 4 || r === 5 || r === 8 || r === 9 ? '#ffffff' : '#f07a2a';
+        const half = 3 + r;
+        ctx.fillRect(cx - half, by - 40 + r * 3, half * 2, 3);
+      }
+      ctx.fillStyle = '#3b2416'; ctx.fillRect(cx - 20, by - 4, 40, 5);
+    };
+    cone(x + 46, y + h - 42); cone(x + w - 46, y + h - 42);
+    G.text(ctx, B.title, W / 2, y + 78, 30, '#c8463a', 'center', 700);
+    B.lines.forEach((s, i) => G.text(ctx, s, W / 2, y + 120 + i * 26, 16, '#3b2416', 'center', 600));
+    ctx.restore();
+    if (o.t > 0.5) G.shadowText(ctx, 'ENTER: zurück zur Level-Auswahl', W / 2, y + h + 30, 14, '#fff2cf', 'center', 600);
   }
 
   // ================================================================== Chemiepraktikum
@@ -440,6 +492,7 @@ const MEM_L3 = [
     },
     drawOverlay(ctx, G, kind) {
       if (kind === 'tafel3') L3.drawTafel3(ctx, G);
+      else if (kind === 'baustelle') drawBaustelle(ctx, G);
     },
     lookOf(who) { return L3.LOOKS[who] || null; },
     grades() {

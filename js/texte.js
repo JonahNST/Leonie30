@@ -20,6 +20,11 @@ const LEVELS = [
   { n: 3, name: 'Universität Duisburg-Essen', sub: 'Bachelor, Master, PhD · 2014–2022', ready: true },
 ];
 
+// Level 3 ist noch eine Baustelle: Nach dem Hörsaal (Riss im Türrahmen) erscheint der Hinweis TEXT3.baustelle,
+// danach geht es zurück zur Level-Auswahl. Zum Freischalten auf false setzen.
+// Zum Testen geht das ganze Level auch so: an die Adresse ?komplett anhängen (z. B. index.html?komplett).
+const BAUSTELLE3 = true;
+
 // Namen der Figuren. Sie stehen im Dialog und über den Köpfen, wenn Leon in der Nähe ist.
 const NAMES = {
   leon: 'Leon', jonah: 'Jonah', meiser: 'Frau Meiser',
@@ -598,6 +603,11 @@ const TEXT3 = {
     ['leon', 'Huch. Da ist ein Riss im Türrahmen.'],
     ['jonah', 'Da hat wohl jemand gegen getreten ...'],
   ],
+  // das Schild nach dem Hörsaal, solange BAUSTELLE3 (ganz oben) an ist
+  baustelle: {
+    title: 'UNDER CONSTRUCTION',
+    lines: ['Ab hier wird an Level 3 noch gebaut ...', 'Komm später nochmal wieder!'],
+  },
 
   // ---------------------------------------------------------------- Chemiepraktikum
   laborIntro: [
